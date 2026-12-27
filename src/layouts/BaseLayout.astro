@@ -11,12 +11,16 @@ export interface Props {
   title?: string;
   description?: string;
   image?: string;
+  language?: 'tr' | 'en';
+  isHome?: boolean;
 }
 
 const { 
   title = "Denklem.org", 
   description = "Denklem.org resmi web sitesi",
-  image = "/og-image.jpg"
+  image = "/og-image.jpg",
+  language = Astro.url.pathname.startsWith('/en') ? 'en' : 'tr',
+  isHome = false
 } = Astro.props;
 
 // Safe URL creation
@@ -30,7 +34,7 @@ const fullImageURL = Astro.site
 ---
 
 <!DOCTYPE html>
-<html lang="tr">
+<html lang={language}>
   <head>
     <meta charset="UTF-8" />
     <meta name="description" content={description} />
@@ -72,7 +76,7 @@ const fullImageURL = Astro.site
       document.documentElement.setAttribute('data-theme', theme);
     </script>
   </head>
-  <body class="min-h-screen flex flex-col bg-base-100 text-base-content">
+  <body class:list={["min-h-screen flex flex-col bg-base-100 text-base-content", { "home-page": isHome }]}>
     <Header />
     <main class="flex-1">
       <slot />
@@ -80,7 +84,7 @@ const fullImageURL = Astro.site
     <Footer />
 
     <!-- Scroll to top button - automatically appears on all pages -->
-    <button id="scroll-to-top" class="fixed bottom-6 right-6 z-50 btn btn-circle bg-gradient-to-r from-pink-500 to-blue-600 border-0 text-white opacity-0 invisible transition-all duration-300 shadow-lg">
+    <button id="scroll-to-top" class="fixed bottom-6 right-6 z-50 btn btn-circle scroll-top border-0 text-white opacity-0 invisible transition-all duration-300 shadow-lg">
       <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
       </svg>

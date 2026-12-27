@@ -3,8 +3,13 @@
 
 :root {
   /* Brand colors */
-  --brand-pink:   #f44ee9;
-  --brand-purple: #5c69f6;
+  /* Colors of the app: blue is for what can be tapped, navy for what is read */
+  --navy:         #12355b;
+  --read:         #2c4258;
+  --action:       #1d56a0;
+  --action-hover: #003c8c;
+  --brand-start:  #12355b;
+  --brand-end:    #1d56a0;
 
   /* Neumorphic button shadows */
   --shadow-neumorph:              -4px -4px 8px rgba(255, 255, 255, 0.8),  4px  4px 8px rgba(0, 0, 0, 0.1);
@@ -20,4 +25,13 @@
   --radius-circle: 50%;
   --radius-card:   1rem;
   --radius-logo:   12px;
+}
+
+html[data-theme='dark'] {
+  --navy:         #ffffff;
+  --read:         #c3cbd8;
+  --action:       #2a62ab;
+  --action-hover: #3570bd;
+  --brand-start:  #ffffff;
+  --brand-end:    #8ab9ea;
 }

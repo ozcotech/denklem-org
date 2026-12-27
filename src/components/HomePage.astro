@@ -1,0 +1,115 @@
+---
+// Home page in both languages: the introduction and the working phone in the sky of the app, then what it calculates.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Phone from './phone/Phone.astro';
+import { appStore } from './phone/views';
+import cloud1 from '../assets/app/cloud-1.webp';
+import cloud2 from '../assets/app/cloud-2.webp';
+import cloud3 from '../assets/app/cloud-3.webp';
+import cloud4 from '../assets/app/cloud-4.webp';
+import mediation from '../assets/app/card-custom.webp';
+import tenancy from '../assets/app/card-tenancy.webp';
+import consumer from '../assets/app/card-consumer.webp';
+import reinstatement from '../assets/app/card-reinstatement.webp';
+import serial from '../assets/app/card-serial.webp';
+import receipt from '../assets/app/card-receipt.webp';
+import attorney from '../assets/app/card-attorney-fee.webp';
+import time from '../assets/app/card-time.webp';
+import '../styles/home.css';
+
+interface Props { language: 'tr' | 'en' }
+const { language } = Astro.props;
+
+const text = {
+  tr: {
+    title: 'Denklem - Arabuluculuk Ücreti Hesaplama',
+    description: 'Arabuluculuk ücretini resmi tarifeye göre hesaplayın: sayfadaki telefonda deneyin veya ücretsiz iPhone uygulamasını indirin.',
+    headline: 'Arabuluculuk ücretini burada hesaplayın',
+    intro: 'Buradaki uygulama gerçekten çalışıyor: uyuşmazlık türünü ve anlaşma tutarını girin, Resmi Gazete’de yayımlanan tarifeye göre ücreti görün.',
+    get: 'App Store’dan indir',
+    facts: 'Ücretsiz. iPhone için, iOS 26 ve sonrası. iPhone’unuz yoksa hesabı bu sayfada yapabilirsiniz.',
+    list: 'Uygulamanın hesapladıkları',
+    items: [
+      [mediation, 'Arabuluculuk ücreti', 'On uyuşmazlık türü için, anlaşma olsa da olmasa da.'],
+      [tenancy, 'Kira', 'Tahliye ve kira tespitinde arabuluculuk ve avukatlık ücreti.'],
+      [consumer, 'Tüketici uyuşmazlığı', 'Ücret ve kimin ne kadar ödeyeceği.'],
+      [reinstatement, 'İşe iade', 'Tazminat, boşta geçen süre ücreti ve diğer haklar üzerinden ücret.'],
+      [serial, 'Seri uyuşmazlık', 'Dosya sayısına göre toplam ücret.'],
+      [receipt, 'Serbest meslek makbuzu', 'KDV, stopaj ve net ücret, makbuz düzeninde.'],
+      [attorney, 'Avukatlık ücreti', 'Arabuluculukta asgari vekalet ücreti.'],
+      [time, 'Süre', 'Görevlendirme tarihinden sürenin ve uzatmanın son günü.'],
+    ],
+    why: [
+      ['Sonucun nereden geldiği belli', 'Ayrıntılarda hangi dilimin hangi oranla hesaplandığı, asgari ücret uygulandıysa tarifenin hangi maddesine dayandığı yazar.'],
+      ['Yazdıklarınız sizde kalır', 'Hesap telefonunuzda, bu sayfada ise tarayıcınızda yapılır. Girdiğiniz tutarlar hiçbir yere gönderilmez.'],
+    ],
+  },
+  en: {
+    title: 'Denklem - Mediation Fee Calculator',
+    description: 'Calculate Turkish mediation fees by the official tariff: try it on the phone on this page or get the free iPhone app.',
+    headline: 'Calculate the mediation fee right here',
+    intro: 'The app on this page really works: choose the dispute type, enter the agreement amount and see the fee by the tariff published in the Turkish Official Gazette.',
+    get: 'Get it on the App Store',
+    facts: 'Free. For iPhone with iOS 26 or later. Without an iPhone, you can calculate on this page.',
+    list: 'What the app calculates',
+    items: [
+      [mediation, 'Mediation fee', 'For ten dispute types, with or without an agreement.'],
+      [tenancy, 'Tenancy', 'Mediation and attorney fee for eviction and rent determination.'],
+      [consumer, 'Consumer dispute', 'The fee and who pays which part of it.'],
+      [reinstatement, 'Reinstatement', 'The fee from the compensation, the idle period wage and other rights.'],
+      [serial, 'Serial disputes', 'The total fee for the number of files.'],
+      [receipt, 'Freelance receipt', 'VAT, withholding tax and net fee, laid out as a receipt.'],
+      [attorney, 'Attorney fee', 'The minimum attorney fee in mediation.'],
+      [time, 'Time', 'The last day of the time limit and of its extension.'],
+    ],
+    why: [
+      ['You see where the result comes from', 'The details show the rate of every bracket and, when the minimum fee applies, the article of the tariff behind it.'],
+      ['What you type stays with you', 'The app calculates on your phone, this page in your browser. The amounts you enter are not sent anywhere.'],
+    ],
+  },
+}[language];
+const clouds = [cloud1, cloud2, cloud3, cloud4, cloud2];
+---
+
+<BaseLayout title={text.title} description={text.description} language={language} isHome={true}>
+  <section class="landscape">
+    <div class="sky" aria-hidden="true">
+      {clouds.map((cloud, i) => <img src={cloud.src} width={cloud.width} height={cloud.height} alt="" class={`cloud cloud-${i + 1}`} />)}
+      <span class="stars"></span>
+    </div>
+    <div class="container opening">
+      <div class="opening-text">
+        <span class="moon" aria-hidden="true"></span>
+        <h1>{text.headline}</h1>
+        <p class="opening-intro">{text.intro}</p>
+        <a class="store-button" href={appStore} target="_blank" rel="noopener">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>
+          {text.get}
+        </a>
+        <p class="opening-facts">{text.facts}</p>
+      </div>
+      <Phone language={language} />
+    </div>
+    <div class="grass" aria-hidden="true"></div>
+  </section>
+
+  <section class="container calculations">
+    <h2>{text.list}</h2>
+    <ul>
+      {text.items.map(([picture, name, what]) => (
+        <li>
+          <span aria-hidden="true">
+            <img src={(picture as ImageMetadata).src} alt="" width="64" height="64" loading="lazy" />
+            {picture === time && <em id="day-today"></em>}
+          </span>
+          <div><h3>{name}</h3><p>{what}</p></div>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="container reasons">
+    {text.why.map(([title, what]) => <div><h2>{title}</h2><p>{what}</p></div>)}
+  </section>
+  <script is:inline>document.getElementById('day-today').textContent = new Date().getDate();</script>
+</BaseLayout>

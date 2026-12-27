@@ -1,72 +1,20 @@
 ---
-export interface Props {
-  mobile?: boolean;
-}
+// Links to the pages, for the header (wide screens) and the menu (phones)
+interface Props { showsHome?: boolean }
+const { showsHome = false } = Astro.props;
 
-const { mobile = false } = Astro.props;
-
-// Language detection
-const { pathname } = Astro.url;
-const isEnglish = pathname.startsWith('/en');
-
-// Translations object
-const texts = {
-  tr: {
-    home: 'Ana Sayfa',
-    about: 'Uygulama',
-    blog: 'Blog',
-    announcements: 'Duyurular',
-    privacy: 'Gizlilik'
-  },
-  en: {
-    home: 'Home',
-    about: 'About App',
-    blog: 'Blog',
-    announcements: 'Announcements',
-    privacy: 'Privacy'
-  }
-};
-
-const t = texts[isEnglish ? 'en' : 'tr'];
-
-// Base URL for links
-const baseUrl = isEnglish ? '/en' : '';
-
-const navItems = [
-  { name: t.home, href: baseUrl + '/' },
-  { name: t.about, href: baseUrl + '/about' },
-  { name: t.blog, href: baseUrl + '/blog' },
-  { name: t.announcements, href: baseUrl + '/announcements' },
-  { name: t.privacy, href: baseUrl + '/privacy' },
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isEnglish = path === '/en' || path.startsWith('/en/');
+const start = isEnglish ? '/en' : '';
+const links = [
+  ...(showsHome ? [[start || '/', isEnglish ? 'Home' : 'Ana Sayfa']] : []),
+  [`${start}/about`, isEnglish ? 'The app' : 'Uygulama'],
+  [`${start}/blog`, 'Blog'],
+  [`${start}/announcements`, isEnglish ? 'Announcements' : 'Duyurular'],
+  [`${start}/privacy`, isEnglish ? 'Privacy' : 'Gizlilik'],
 ];
-
-const currentPath = Astro.url.pathname;
 ---
 
-{mobile ? (
-  <!-- Mobile Navigation -->
-  {navItems.map((item) => (
-    <li>
-      <a 
-        href={item.href}
-        class={`${currentPath === item.href ? 'active' : ''}`}
-      >
-        {item.name}
-      </a>
-    </li>
-  ))}
-) : (
-  <!-- Desktop Navigation -->
-  <ul class="menu menu-horizontal px-1">
-    {navItems.map((item) => (
-      <li>
-        <a 
-          href={item.href}
-          class={`${currentPath === item.href ? 'active' : ''}`}
-        >
-          {item.name}
-        </a>
-      </li>
-    ))}
-  </ul>
-)}
+{links.map(([href, name]) => (
+  <a href={href} aria-current={path === href || (href.length > 3 && path.startsWith(`${href}/`)) ? 'page' : undefined}>{name}</a>
+))}

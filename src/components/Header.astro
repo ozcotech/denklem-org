@@ -2,45 +2,49 @@
 import Navigation from './Navigation.astro';
 import ThemeToggle from './ThemeToggle.astro';
 import LanguageToggle from './LanguageToggle.astro';
+import appIcon from '../assets/app/app-icon.webp';
+
+const path = Astro.url.pathname;
+const isEnglish = /^\/en(\/|$)/.test(path);
+const home = isEnglish ? '/en/' : '/';
+// The home page has a large button of its own
+const isHome = path === home || `${path}/` === home;
+const appStore = 'https://apps.apple.com/tr/app/denklem/id6746580824';
 ---
 
-<header class="bg-base-100 shadow-sm border-b border-base-200">
+<header class="site-header">
   <div class="container">
-    <div class="navbar px-0">
-      <div class="navbar-start">
-        <a href="/" class="app-logo-sm">
-          <span class="app-logo-letter-sm">D</span>
-        </a>
-      </div>
+    <a href={home} class="app-logo"><img src={appIcon.src} width="42" height="42" alt="" />Denklem</a>
 
-      <!-- Theme Toggle + Language Toggle + Mobile menu -->
-      <div class="navbar-end space-x-0.5">
-        <!-- Download button -->
-        <a href="https://apps.apple.com/tr/app/denklem/id6746580824" target="_blank" id="download-button" class="flex-shrink-0" aria-label="Download">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24">
-            <path d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
-            <polyline points="8 12 12 16 16 12" />
-            <line x1="12" y1="16" x2="12" y2="4" />
-          </svg>
+    <nav class="header-links" aria-label={isEnglish ? 'Pages' : 'Sayfalar'}><Navigation /></nav>
+
+    <div class="header-buttons">
+      {!isHome && (
+        <a class="header-store" href={appStore} target="_blank" rel="noopener">
+          App Store
         </a>
-        <!-- Theme Toggle Button -->
-        <ThemeToggle />
-        
-        <!-- Language Toggle Button -->
-        <LanguageToggle />
-        
-        <!-- Hamburger menu on all screen sizes -->
-        <div class="dropdown dropdown-end ml-2">
-          <div tabindex="0" role="button" class="btn btn-ghost" id="hamburger-menu-button">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
-            </svg>
-          </div>
-          <ul tabindex="0" class="menu menu-sm dropdown-content mt-3 p-2 shadow bg-base-100 rounded-box w-52 z-50">
-            <Navigation mobile={true} />
-          </ul>
-        </div>
-      </div>
+      )}
+      <LanguageToggle />
+      <ThemeToggle />
+      <details class="header-menu">
+        <summary class="header-button" aria-label={isEnglish ? 'Menu' : 'Menü'}>
+          <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16" /></svg>
+        </summary>
+        <nav aria-label={isEnglish ? 'Pages' : 'Sayfalar'}><Navigation showsHome={true} /><a href={appStore} target="_blank" rel="noopener">App Store</a></nav>
+      </details>
     </div>
   </div>
 </header>
+
+<script is:inline>
+  // The menu closes with a tap beside it and with Escape
+  (function () {
+    const menu = document.querySelector('.header-menu');
+    document.addEventListener('click', function (event) { if (!menu.contains(event.target)) menu.open = false; });
+    document.addEventListener('keydown', function (event) {
+      if (event.key !== 'Escape' || !menu.open) return;
+      menu.open = false;
+      menu.querySelector('summary').focus();
+    });
+  })();
+</script>

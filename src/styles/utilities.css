@@ -1,7 +1,7 @@
 /* ─── Utilities — DaisyUI Dark Theme Overrides ────────────────────────────── */
 
 html[data-theme='dark'] {
-  --color-base-100:     #1E1E2E;
-  --color-base-content: #93C5FD;
-  --color-base-200:     #595b5d;
+  --color-base-100:     #0f1219;
+  --color-base-content: #d5dbe5;
+  --color-base-200:     #2a2f3a;
 }

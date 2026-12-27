@@ -1,0 +1,93 @@
+/* ─── Home page ──────────────────────────────────────────────────────────────
+   The animated sky of the app (AnimatedSkyBackground): clouds by day, moon and
+   stars by night, and the grass the phone stands in. */
+
+.home-page .site-header { border: 0; }
+/* It would cover the calculator on a phone, and the page is short */
+.home-page .scroll-top { display: none !important; }
+.home-page .header-button { background: rgba(255, 255, 255, 0.45); }
+.home-page .header-button:hover { background: rgba(255, 255, 255, 0.75); }
+html[data-theme='dark'] .home-page .header-button { background: rgba(255, 255, 255, 0.1); }
+
+.landscape { position: relative; margin-top: -4.1rem; padding-top: 4.1rem; overflow: hidden; }
+.sky { position: absolute; inset: 0; background: linear-gradient(#c3e1f8, #aad7f6 50%, #95caf3); }
+html[data-theme='dark'] .sky { background: linear-gradient(#0a0c18, #11152a 55%, #0c1020); }
+
+.cloud { position: absolute; left: 0; height: auto; max-width: none; animation: cloud linear infinite; }
+@keyframes cloud { from { transform: translateX(-340px); } to { transform: translateX(calc(100vw + 40px)); } }
+.cloud-1 { top: 13%; width: 190px; opacity: 0.8; animation-duration: 190s; animation-delay: -60s; }
+.cloud-2 { top: 26%; width: 120px; opacity: 0.6; animation-duration: 260s; animation-delay: -200s; }
+.cloud-3 { top: 56%; width: 270px; opacity: 0.9; animation-duration: 150s; animation-delay: -122s; }
+.cloud-4 { top: 70%; width: 230px; opacity: 0.85; animation-duration: 170s; animation-delay: -20s; }
+.cloud-5 { top: 8%; width: 150px; opacity: 0.7; animation-duration: 220s; animation-delay: -165s; }
+html[data-theme='dark'] .cloud { filter: brightness(0.62) sepia(0.2) hue-rotate(180deg); opacity: 0.22; }
+
+.moon, .stars { display: none; }
+/* In the free space beside the button, on wide screens beside the headline */
+html[data-theme='dark'] .moon {
+  display: block; position: absolute; right: 0.6rem; bottom: 5.9rem; width: 46px; height: 46px; border-radius: 50%;
+  box-shadow: inset 8px -5px 0 -1px #fffaeb; transform: rotate(8deg);
+  filter: drop-shadow(0 0 14px rgba(219, 227, 250, 0.45));
+}
+/* Never behind a text: next to letters a star looks like a stray dot */
+.stars {
+  position: absolute; inset: 0;
+  --star: rgba(227, 235, 255, 0.85) 0 1px, transparent 1.8px;
+  --small: rgba(227, 235, 255, 0.55) 0 0.8px, transparent 1.5px;
+  background:
+    radial-gradient(circle at 3% 17%, var(--star)), radial-gradient(circle at 22% 12%, var(--small)),
+    radial-gradient(circle at 31% 11%, var(--star)), radial-gradient(circle at 39% 9.5%, var(--small)),
+    radial-gradient(circle at 47% 13%, var(--small)), radial-gradient(circle at 53% 10%, var(--star)),
+    radial-gradient(circle at 60% 16%, var(--star)), radial-gradient(circle at 61% 34%, var(--small)),
+    radial-gradient(circle at 58% 24%, var(--small)), radial-gradient(circle at 96% 21%, var(--star)),
+    radial-gradient(circle at 98% 43%, var(--small)), radial-gradient(circle at 2% 41%, var(--small)),
+    radial-gradient(circle at 93% 12%, var(--small)), radial-gradient(circle at 4.5% 60%, var(--small));
+}
+
+.opening { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 2.5rem; padding-top: 2rem; padding-bottom: 5.5rem; }
+.opening-text { position: relative; max-width: 35rem; }
+.opening h1 { font-size: clamp(2.3rem, 1.5rem + 3.2vw, 3.9rem); line-height: 1.04; letter-spacing: -0.035em; font-weight: 750; color: var(--navy); text-wrap: balance; }
+.opening-intro { margin-top: 1.4rem; font-size: 1.2rem; line-height: 1.5; color: var(--read); }
+.store-button {
+  display: inline-flex; align-items: center; gap: 0.7rem; margin-top: 2rem; padding: 0 1.7rem 0 1.4rem; height: 3.6rem; border-radius: 1.8rem;
+  background: var(--action); color: #fff; font-size: 1.12rem; font-weight: 600;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2), 0 10px 24px rgba(0, 45, 110, 0.25);
+}
+.store-button:hover { background: var(--action-hover); }
+.store-button:focus-visible { outline: 3px solid var(--navy); outline-offset: 3px; }
+.opening-facts { margin-top: 1.3rem; font-size: 0.98rem; line-height: 1.5; color: var(--read); max-width: 27rem; }
+
+.grass { position: absolute; z-index: 2; inset: auto 0 0; height: 78px; background: url('../assets/app/grass.webp') 0 100% / auto 78px repeat-x; pointer-events: none; }
+html[data-theme='dark'] .grass { background-image: url('../assets/app/grass-dark.webp'); }
+
+@media (min-width: 960px) {
+  .opening { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4rem; padding-top: 1rem; padding-bottom: 50px; }
+  .opening-text { justify-self: start; padding-bottom: 4rem; }
+  html[data-theme='dark'] .moon { right: 1rem; bottom: auto; top: 0.8rem; }
+  html[data-theme='dark'] .stars { display: block; }
+  .opening .phone { margin-right: clamp(0rem, 5vw, 5rem); }
+  /* The whole phone fits on the screen of a laptop */
+  @media (max-height: 970px) { .opening .phone { zoom: 0.93; } }
+  @media (max-height: 910px) { .opening .phone { zoom: 0.86; } }
+  @media (max-height: 850px) { .opening .phone { zoom: 0.8; } }
+  @media (max-height: 790px) { .opening .phone { zoom: 0.74; } }
+}
+
+.calculations { padding-top: 5rem; padding-bottom: 3.5rem; }
+.calculations > h2 { font-size: clamp(1.7rem, 1.3rem + 1.4vw, 2.4rem); font-weight: 700; letter-spacing: -0.025em; color: var(--navy); }
+.calculations ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 25rem), 1fr)); gap: 2.2rem 3.5rem; margin-top: 2.4rem; }
+.calculations li { display: flex; align-items: center; gap: 1.2rem; }
+.calculations img { width: 64px; height: 64px; }
+.calculations li > span { position: relative; flex: none; }
+/* The day on the calendar sheet, as in the tab bar of the app */
+.calculations em { position: absolute; inset: 21px 0 auto; text-align: center; font: 800 25px/30px -apple-system, system-ui, sans-serif; color: #5b4038; }
+.calculations h3 { font-size: 1.12rem; font-weight: 650; color: var(--navy); }
+.calculations p, .reasons p { margin-top: 0.2rem; line-height: 1.5; color: var(--read); max-width: 34rem; }
+
+.reasons { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 2.2rem 3.5rem; padding-top: 2rem; padding-bottom: 5rem; }
+.reasons h2 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.015em; color: var(--navy); }
+.reasons p { margin-top: 0.5rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cloud { animation-play-state: paused; }
+}
