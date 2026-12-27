@@ -1,7 +1,7 @@
 // The screens of the phone as HTML. Texts come from the app (texts.json), numbers from its calculation (engine.ts).
 // Only the few sentences in `page` belong to the website.
-import type { Fee, TimeLimit } from './engine';
-import { currency, longDate, rate, receiptNet, toDate, toDay, weekday, type Language } from './format';
+import type { FormName, Receipt, State, Step, TimeLimit } from './engine';
+import { currency, longDate, rate, receiptNet, toDate, translate, weekday, type Language } from './format';
 import { images } from './images';
 import texts from './texts.json';
 
@@ -12,38 +12,31 @@ const page = {
     back: 'Geri', close: 'Kapat', year: 'Tarife yılı', clear: 'Tutarı sil', less: 'Azalt', more: 'Artır',
     previousDay: 'Önceki gün', nextDay: 'Sonraki gün', previousMonth: 'Önceki ay', nextMonth: 'Sonraki ay',
     calendar: 'Takvimi aç', required: 'zorunlu alan',
-    inApp: 'Bu hesaplama uygulamada var.', inAppMore: 'Bu sayfada Arabuluculuk Ücreti ve Süre çalışıyor.',
-    get: 'App Store’da aç', failed: 'Hesaplama yüklenemedi. Sayfayı yenileyin.',
+    failed: 'Hesaplama yüklenemedi. Sayfayı yenileyin.',
   },
   en: {
     back: 'Back', close: 'Close', year: 'Tariff year', clear: 'Clear amount', less: 'Decrease', more: 'Increase',
     previousDay: 'Previous day', nextDay: 'Next day', previousMonth: 'Previous month', nextMonth: 'Next month',
     calendar: 'Open calendar', required: 'required',
-    inApp: 'This calculation is in the app.', inAppMore: 'On this page, Mediation Fee and Time work.',
-    get: 'Open in the App Store', failed: 'The calculation could not be loaded. Please reload the page.',
+    failed: 'The calculation could not be loaded. Please reload the page.',
   },
 };
 
-export interface FeeForm {
-  year: number; years: number[]; isMonetary: boolean; hasAgreement: boolean; disputeType: number | null;
-  amount: string; /** The calculated amount */ amountValue: number; partyCount: string; disputeTypes: string[];
-  /** Times Calculate was tapped with an answer missing */
-  attempts: number; result: Fee | null; error: string | null; openMenu: 'type' | 'year' | null;
+export interface Form {
+  name: FormName; state: State;
+  /** Amounts as they stand in the fields */
+  typed: Record<string, string>;
+  /** Field whose menu is open */
+  openMenu: string | null;
 }
 export interface TimeForm { start: number; today: number; limits: TimeLimit[]; month: number | null }
-
-/** "key" or "key|value|value" → text of the app */
-export function translate(key: string, language: Language): string {
-  const [name, ...values] = key.split('|');
-  const text = (texts[language] as Record<string, string>)[name] ?? name;
-  let next = 0;
-  return text.replace(/%(?:(\d)\$)?(?:lld|d|@)/g, (_, place) => values[place ? place - 1 : next++] ?? '');
-}
 
 const icon = {
   left: '<path d="M15 5l-7 7 7 7"/>', right: '<path d="M9 5l7 7-7 7"/>', down: '<path d="M6 9l6 6 6-6"/>',
   upDown: '<path d="M7 9.5l5-5 5 5M7 14.5l5 5 5-5"/>', check: '<path d="M5 12.5l4.5 4.5L19 7"/>',
   minus: '<path d="M5 12h14"/>', plus: '<path d="M5 12h14M12 5v14"/>', x: '<path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/>',
+  book: '<path d="M4 5.500c3-1 5.500-.7 8 1 2.500-1.700 5-2 8-1v13c-3-1-5.500-.7-8 1-2.500-1.700-5-2-8-1zM12 6.500v13"/>',
+  warning: '<path d="M12 4L2.500 20h19zM12 10v4.500M12 17.300v.2"/>',
 };
 const svg = (name: keyof typeof icon, size = 20) =>
   `<svg class="ph-icon" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">${icon[name]}</svg>`;
@@ -51,7 +44,9 @@ const image = (source: string, size: number, name = '') =>
   `<img src="${source}" width="${size}" height="${size}" alt="" class="${name}" decoding="async">`;
 
 export function views(language: Language) {
-  const t = (key: string) => translate(key, language);
+  /** A text of the engine; `t`: a text by its key, with values after "|" */
+  const say = (text: string) => translate(text, texts[language], language);
+  const t = (key: string) => say(`{${key}}`);
   const p = page[language];
   const lira = (amount: number) => currency(amount, language);
 
@@ -61,14 +56,15 @@ export function views(language: Language) {
       <h2>${title}</h2>
       ${right || '<span></span>'}
     </header>`;
-  const row = (label: string, value: string) => `<div class="ph-row"><dt>${label}</dt><dd>${value}</dd></div>`;
+  const row = (label: string, value: string, isStrong = false) =>
+    `<div class="ph-row ${isStrong ? 'ph-strong' : ''}"><dt>${label}</dt><dd>${value}</dd></div>`;
   const mark = '<span class="ph-mark" aria-hidden="true">!</span>';
   const note = (text: string) => `<p class="ph-note"><span aria-hidden="true">i</span>${text}</p>`;
 
   // MARK: Home
 
-  const card = (id: string, picture: string, title: string, subtitle = '') => `
-    <button class="ph-card ph-tile" data-do="app" data-name="${title.replace('\n', ' ')}">
+  const card = (id: FormName, picture: string, title: string, subtitle = '') => `
+    <button class="ph-card ph-tile" data-do="open" data-value="${id}">
       ${image(picture, 52)}<span>${title.replace('\n', '<br>')}${subtitle ? `<small>${subtitle}</small>` : ''}</span>
     </button>`;
 
@@ -84,96 +80,154 @@ export function views(language: Language) {
         ${card('smm', images.receipt, t('dispute_category.smm_calculation'))}
         ${card('attorney', images.attorney, t('dispute_category.attorney_fee'))}
       </div>
-      <button class="ph-main ph-main-large" data-do="fee">
+      <button class="ph-main ph-main-large" data-do="open" data-value="mediation">
         <span>${t('dispute_category.mediation_fee')}<small>${t('dispute_category.mediation_fee.subtitle')}</small></span>
         ${image(images.go, 40)}
       </button>
     </div>`;
 
-  // MARK: Mediation Fee
+  // MARK: Parts of a form
 
-  const segments = (name: string, first: string, second: string, isFirst: boolean, label: string) => `
+  const isMissing = ({ state }: Form, field: string) => state.missing.includes(field);
+  /** Place of the mark: it comes and goes while the visitor types elsewhere */
+  const markPlace = (form: Form, field: string) =>
+    `<span class="ph-mark-place" data-mark="${field}">${isMissing(form, field) ? mark : ''}</span>`;
+
+  const question = (label: string, content: string, place = '') =>
+    `<div class="ph-question"><span>${label}${place}</span>${content}</div>`;
+
+  const segments = (field: string, label: string, options: [number, string][], chosen: number) => question(label, `
     <div class="ph-segments" role="radiogroup" aria-label="${label}">
-      <button role="radio" aria-checked="${isFirst}" data-do="${name}" data-value="1">${first}</button>
-      <button role="radio" aria-checked="${!isFirst}" data-do="${name}" data-value="0">${second}</button>
+      ${options.map(([value, text]) => `<button role="radio" aria-checked="${value === chosen}"
+        data-do="set" data-field="${field}" data-value="${value}">${text}</button>`).join('')}
+    </div>`);
+  const yesNo = (form: Form, field: string, label: string, yes: string, no: string) =>
+    segments(field, label, [[1, yes], [0, no]], form.state[field] ? 1 : 0);
+
+  const amountField = (form: Form, field: string, label: string) => {
+    const text = form.typed[field] ?? '';
+    return `<div class="ph-field"><span aria-hidden="true">₺</span>
+      <input data-amount="${field}" inputmode="decimal" autocomplete="off" placeholder="0" value="${text}"
+        aria-label="${label}" ${isMissing(form, field) ? 'aria-invalid="true"' : ''}>
+      ${markPlace(form, field)}
+      <button class="ph-clear" data-do="clear" data-field="${field}" aria-label="${p.clear}" ${text ? '' : 'hidden'}>${svg('x', 22)}</button>
     </div>`;
+  };
+  const amount = (form: Form, field: string, label: string) => question(label, amountField(form, field, label));
 
-  const menu = (name: string, items: string[], chosen: number | null) => `
-    <ul class="ph-menu ph-menu-${name}" role="menu">
-      ${items.map((item, i) => `<li role="none"><button role="menuitemradio" aria-checked="${i === chosen}"
-        data-do="choose-${name}" data-value="${i}">${i === chosen ? svg('check', 18) : ''}<span>${item}</span></button></li>`).join('')}
-    </ul>`;
+  /** What is allowed, for a number outside the limits (FormCountField) */
+  const countNote = (kind: string, text: string, minimum: number) =>
+    !text ? '' : Number(text) < minimum ? t(`validation.${kind}_count.too_few|${minimum}`)
+      : Number(text) > 1000 ? t(`validation.${kind}_count.too_many|1000`) : '';
 
-  const needsAmount = (form: FeeForm) => form.isMonetary && form.hasAgreement;
-  const parties = (form: FeeForm) => Number(form.partyCount) || 0;
-  const isComplete = (form: FeeForm) => form.disputeType !== null
-    && (needsAmount(form) ? form.amount !== '' : form.hasAgreement || (parties(form) >= 2 && parties(form) <= 1000));
-
-  const lastQuestion = (form: FeeForm) => {
-    if (needsAmount(form)) {
-      const isMissing = !form.amount && form.attempts > 0;
-      return `<div class="ph-question"><label for="ph-amount">${t('input.agreement_amount')}</label>
-        <div class="ph-field"><span aria-hidden="true">₺</span>
-          <input id="ph-amount" inputmode="decimal" autocomplete="off" placeholder="0" value="${form.amount}">
-          ${isMissing ? mark : ''}
-          <button class="ph-clear" data-do="clear" aria-label="${p.clear}" ${form.amount ? '' : 'hidden'}>${svg('x', 22)}</button>
-        </div></div>`;
-    }
-    if (form.hasAgreement) return '';
-    const count = parties(form);
-    const wrong = count > 1000 ? 'validation.party_count.too_many|1000' : count < 2 ? 'validation.party_count.too_few|2' : '';
-    return `<div class="ph-question"><label for="ph-parties">${t('input.party_count')}</label>
-      <div class="ph-field ph-count">
-        <button data-do="parties" data-value="-1" aria-label="${p.less}" ${count > 2 ? '' : 'disabled'}>${svg('minus')}</button>
-        <input id="ph-parties" inputmode="numeric" autocomplete="off" maxlength="4" value="${form.partyCount}">
-        <button data-do="parties" data-value="1" aria-label="${p.more}" ${count < 1000 ? '' : 'disabled'}>${svg('plus')}</button>
-      </div>
-      <p class="ph-wrong" ${wrong ? '' : 'hidden'}>${wrong ? t(wrong) : ''}</p></div>`;
+  /** `kind`: what is counted, party or file. Parties start with 2, files are an open question. */
+  const count = (form: Form, field: string, label: string, kind: 'party' | 'file') => {
+    const minimum = kind === 'party' ? 2 : 1, text: string = form.state[field], value = Number(text), wrong = countNote(kind, text, minimum);
+    const step = (by: number, name: string, isPossible: boolean) =>
+      `<button data-do="count" data-field="${field}" data-value="${by}" aria-label="${name}" ${isPossible ? '' : 'disabled'}>${svg(by < 0 ? 'minus' : 'plus')}</button>`;
+    return question(label, `<div class="ph-field ph-count">
+        ${step(-1, p.less, value > minimum)}
+        <input data-count="${field}" data-kind="${kind}" data-minimum="${minimum}" inputmode="numeric" autocomplete="off" maxlength="4"
+          placeholder="${kind === 'party' ? 2 : 0}" value="${text}" aria-label="${label}">
+        ${markPlace(form, field)}
+        ${step(1, p.more, value < 1000)}
+      </div><p class="ph-wrong" ${wrong ? '' : 'hidden'}>${wrong}</p>`);
   };
 
-  const isTypeMissing = (form: FeeForm) => form.disputeType === null && (form.attempts > 0
-    || (needsAmount(form) ? form.amount !== '' : !form.hasAgreement && form.partyCount !== '2'));
-
-  /** Button and fee: the part that changes while typing */
-  const outcome = (form: FeeForm) => `
-    ${form.error ? `<p class="ph-error" role="alert">${t(form.error)}</p>` : ''}
-    <button class="ph-main" data-do="calculate" aria-disabled="${!isComplete(form)}">
-      <span>${t('general.calculate')}</span><i>${svg('right', 20)}</i>
-    </button>
-    ${form.result ? `
-      <button class="ph-card ph-fee" data-do="details">
-        <span class="ph-label">${t('result.mediation_fee')}</span>
-        <strong aria-live="polite">${lira(form.result.fee)}</strong>
-        <span class="ph-more">${t('result.details')}${svg('right', 16)}</span>
-      </button>` : ''}`;
-
-  const fee = (form: FeeForm) => `
-    ${bar(t('screen.title.mediation_fee'), `<button class="ph-round ph-year" data-do="menu" data-value="year"
-      aria-label="${p.year}: ${form.year}" aria-expanded="${form.openMenu === 'year'}">${form.year}${svg('down', 16)}</button>`)}
-    ${form.openMenu === 'year' ? menu('year', form.years.map(String), form.years.indexOf(form.year)) : ''}
-    <div class="ph-scroll">
-      <div class="ph-card ph-form">
-        <div class="ph-question"><span>${t('screen.title.subject_selection')}</span>
-          ${segments('monetary', t('calculation_type.monetary'), t('calculation_type.non_monetary'), form.isMonetary,
-            t('screen.title.subject_selection'))}</div>
-        <div class="ph-question"><span>${t('screen.title.agreement_status')}</span>
-          ${segments('agreement', t('agreement_status.short.agreed'), t('agreement_status.short.not_agreed'), form.hasAgreement,
-            t('screen.title.agreement_status'))}</div>
-        <div class="ph-question ph-question-menu">
-          <button class="ph-choice" data-do="menu" data-value="type" aria-expanded="${form.openMenu === 'type'}">
-            <span>${t('screen.title.dispute_type')}</span>
-            <span class="ph-type-mark">${isTypeMissing(form) ? mark : ''}</span>
-            <b>${form.disputeType === null ? t('dispute_type.not_selected') : t(form.disputeTypes[form.disputeType])}</b>
-            ${svg('upDown', 18)}
-          </button>
-          ${form.openMenu === 'type' ? menu('type', form.disputeTypes.map(t), form.disputeType) : ''}
-        </div>
-        ${lastQuestion(form)}
-      </div>
-      <div class="ph-outcome">${outcome(form)}</div>
+  interface Choice { value: number; title: string; subtitle?: string }
+  const menu = (field: string, choices: Choice[], chosen: number | null) => `
+    <ul class="ph-menu ph-menu-${field}" role="menu">
+      ${choices.map(({ value, title, subtitle }) => `<li role="none"><button role="menuitemradio" aria-checked="${value === chosen}"
+        data-do="choose" data-field="${field}" data-value="${value}">${value === chosen ? svg('check', 18) : ''}
+        <span>${title}${subtitle ? `<small>${subtitle}</small>` : ''}</span></button></li>`).join('')}
+    </ul>`;
+  const menuRow = (form: Form, field: string, label: string, chosenText: string | null, choices: Choice[]) => `
+    <div class="ph-question ph-question-menu">
+      <button class="ph-choice" data-do="menu" data-value="${field}" aria-expanded="${form.openMenu === field}">
+        <span>${label}</span>${markPlace(form, field)}
+        <b>${chosenText ?? t('dispute_type.not_selected')}</b>${svg('upDown', 18)}
+      </button>
+      ${form.openMenu === field ? menu(field, choices, form.state[field]) : ''}
     </div>`;
 
-  // MARK: Details of the fee
+  /** A claim that can be chosen, with its amount below */
+  const claim = (form: Form, field: 'eviction' | 'determination') => {
+    const isChecked: boolean = form.state[field], label = t(`rent_special.${field}_amount_label`);
+    return `<button class="ph-check" role="checkbox" aria-checked="${isChecked}" data-do="toggle" data-field="${field}">
+        <i>${isChecked ? svg('check', 18) : ''}</i><span>${t(`rent_special.${field}`)}<small>${label}</small></span>
+      </button>${isChecked ? amountField(form, `${field}Amount`, label) : ''}`;
+  };
+
+  // MARK: The seven forms
+
+  const agreementRow = (form: Form) => yesNo(form, 'agreement', t('screen.title.agreement_status'),
+    t('agreement_status.short.agreed'), t('agreement_status.short.not_agreed'));
+  const subjectRow = (form: Form) => yesNo(form, 'monetary', t('screen.title.subject_selection'),
+    t('calculation_type.monetary'), t('calculation_type.non_monetary'));
+
+  const questions: Record<FormName, (form: Form) => string> = {
+    mediation: (form) => {
+      const { monetary, agreement, type, types } = form.state;
+      return subjectRow(form) + agreementRow(form)
+        + menuRow(form, 'type', t('screen.title.dispute_type'), type === null ? null : say(types[type]),
+          types.map((name: string, value: number) => ({ value, title: say(name) })))
+        + (!agreement ? count(form, 'parties', t('input.party_count'), 'party')
+          : monetary ? amount(form, 'amount', t('input.agreement_amount')) : '');
+    },
+    tenancy: (form) => yesNo(form, 'attorneyFee', t('rent_special.selection_screen_title'),
+      t('rent_special.picker_attorney_fee'), t('rent_special.picker_mediation_fee'))
+      + question(t('rent_special.select_at_least_one'), claim(form, 'eviction') + claim(form, 'determination'), markPlace(form, 'claims')),
+    consumer: (form) => segments('payer', t('consumer_dispute.payer_label'), [[0, t('consumer_dispute.payer.consumer')],
+      [1, t('consumer_dispute.payer.equal')], [2, t('consumer_dispute.payer.seller_short')]], form.state.payer)
+      + amount(form, 'amount', t('consumer_dispute.agreement_amount_label')),
+    reinstatement: (form) => agreementRow(form) + (form.state.agreement
+      ? amount(form, 'compensation', t('reinstatement.non_reinstatement_compensation'))
+        + amount(form, 'idleWage', t('reinstatement.idle_period_wage')) + amount(form, 'otherRights', t('reinstatement.other_rights_total'))
+      : count(form, 'parties', t('reinstatement.party_count'), 'party')),
+    serial: (form) => yesNo(form, 'commercial', t('serial_disputes.dispute_type_label'),
+      t('serial_disputes.commercial_short'), t('serial_disputes.non_commercial_short'))
+      + count(form, 'files', t('serial_disputes.file_count_label'), 'file'),
+    smm: (form) => `<div class="ph-pair">${[['vat', 'smm_result.vat'], ['withholding', 'smm_result.withholding']]
+      .map(([field, label]) => yesNo(form, field, t(label), t('smm_calculation.included'), t('smm_calculation.excluded'))).join('')}</div>`
+      + amount(form, 'amount', t('smm_calculation.amount_label')),
+    attorney: (form) => {
+      const { monetary, agreement, court, courts } = form.state;
+      return subjectRow(form) + agreementRow(form) + (monetary ? amount(form, 'amount', say(form.state.amountLabel)) : agreement
+        ? menuRow(form, 'court', t('attorney_fee.court_type'), court === null ? null : say(courts[court].name),
+          courts.map((c: any, value: number) => ({ value, title: say(c.fullName), subtitle: lira(c.fee) }))) : '');
+    },
+  };
+
+  /** Font size of a long amount: it stays on one line */
+  const big = (value: number) => `<strong style="--length:${lira(value).length}">${lira(value)}</strong>`;
+
+  /** Button and fee: the part that changes while typing */
+  const outcome = ({ name, state }: Form) => `
+    ${state.error ? `<p class="ph-error" role="alert">${say(state.error)}</p>` : ''}
+    <button class="ph-main" data-do="calculate" aria-disabled="${!state.can}">
+      <span>${t('general.calculate')}</span><i>${svg('right', 20)}</i>
+    </button>
+    ${state.fees.length ? `
+      <button class="ph-card ph-fee" data-do="details">
+        <span aria-live="polite">${state.fees.map(([title, value]) =>
+          `<span class="ph-one-fee"><span class="ph-label">${say(title)}</span>${big(value)}</span>`).join('')}</span>
+        <span class="ph-more">${t('result.details')}${svg('right', 16)}</span>
+      </button>` : ''}
+    ${name === 'smm' ? `<p class="ph-reminder">${t('smm_calculation.note')}</p>` : ''}`;
+
+  const form = (form: Form) => {
+    const { title, years, year } = form.state, isOpen = form.openMenu === 'year';
+    return `
+    ${bar(say(title), years.length ? `<button class="ph-round ph-year" data-do="menu" data-value="year"
+      aria-label="${p.year}: ${year}" aria-expanded="${isOpen}">${year}${svg('down', 16)}</button>` : '')}
+    ${isOpen ? menu('year', years.map((value) => ({ value, title: String(value) })), year) : ''}
+    <div class="ph-scroll">
+      <div class="ph-card ph-form">${questions[form.name](form)}</div>
+      <div class="ph-outcome">${outcome(form)}</div>
+    </div>`;
+  };
+
+  // MARK: Details of a fee
 
   const sheet = (title: string, content: string) => `
     <div class="ph-shade" data-do="close"></div>
@@ -183,40 +237,114 @@ export function views(language: Language) {
       <div class="ph-sheet-scroll">${content}</div>
     </section>`;
 
-  const feeDetails = (form: FeeForm) => {
-    const result = form.result!;
-    const method = form.hasAgreement ? `
-      <div class="ph-card ph-details"><h3>${t('result.calculation_method')}</h3><dl>
-        ${result.steps.map((step, i) => row(
-          i === 0 ? `${t('result.first_tier')} ${lira(step.tierAmount)}`
-            : step.limit === null ? `${lira(step.from)} ${t('result.above_tier')}`
-            : `${t('result.next_tier')} ${lira(step.tierAmount)}`,
-          `× %${rate(step.rate, language)} = ${lira(step.fee)}`)).join('')}
-        ${result.bracketTotal === null ? '' : row(t('result.bracket_total'), lira(result.bracketTotal))}
-        ${result.minimumFee === null ? '' : row(t('result.minimum_fee'), lira(result.minimumFee))}
-      </dl>${result.minimumFeeNote ? note(t(result.minimumFeeNote)) : ''}</div>` : '';
-    const r = result.receipt;
-    const receipt = r ? `
-      <div class="ph-receipt"><h3>${t('result.calculation_result')}</h3>
-        <p>${t('smm_calculation_type.vat_included_withholding_included')}</p>
-        <dl>
-          ${row(t('smm_result.gross_fee'), lira(r.gross))}${row(t('smm_result.withholding'), lira(r.withholding))}
-          ${row(t('smm_result.net_fee'), lira(receiptNet(r.gross, r.withholding)))}${row(t('smm_result.vat'), lira(r.vat))}
-        </dl>
-        <dl class="ph-total">${row(t('smm_result.total_collected'), lira(r.total))}</dl>
-      </div>` : '';
-    return sheet(t('result.mediation_fee'), `
-      <div class="ph-card ph-hero-fee"><span>${t('result.mediation_fee')}</span><strong>${lira(result.fee)}</strong></div>
-      <div class="ph-card ph-details"><h3>${t('result.calculation_info')}</h3><dl>
-        ${form.isMonetary ? '' : row(t('result.dispute_subject'), t('result.dispute_subject_non_monetary'))}
-        ${row(t('result.agreement_status'), t(`agreement_status.short.${form.hasAgreement ? 'agreed' : 'not_agreed'}`))}
-        ${row(t('result.dispute_type'), t(form.disputeTypes[form.disputeType!]))}
-        ${row(t('result.tariff_year'), String(form.year))}
-        ${form.hasAgreement ? '' : row(t('result.party_count'), String(parties(form)))}
-        ${needsAmount(form) ? row(t('input.agreement_amount'), lira(form.amountValue)) : ''}
-      </dl>${result.noAgreementNote ? note(t(result.noAgreementNote)) : ''}</div>
-      ${method}${receipt}`);
+  /** Label, value (none: no row), stands out */
+  type Row = [string, string | null, boolean?];
+  const money = (value: number | null) => value === null ? null : lira(value);
+  const infoCard = (title: string | null, rows: Row[], ...notes: (string | null)[]) => `
+    <div class="ph-card ph-details">${title ? `<h3>${title}</h3>` : ''}
+      <dl>${rows.filter(([, value]) => value !== null).map(([label, value, isStrong]) => row(label, value!, isStrong)).join('')}</dl>
+      ${notes.filter((text) => text !== null).map((text) => note(say(text!))).join('')}</div>`;
+  const feeCard = (title: string, value: number, below = '') =>
+    `<div class="ph-card ph-hero-fee"><span>${title}</span>${big(value)}${below ? `<span>${below}</span>` : ''}</div>`;
+  const warning = (title: string, messages: string[]) => `<div class="ph-warning"><h3>${svg('warning', 18)}${title}</h3>
+    ${messages.map((message) => `<p>${say(message)}</p>`).join('')}</div>`;
+  const legal = (text: string) => `<p class="ph-card ph-legal">${svg('book', 16)}<span>${say(text)}</span></p>`;
+
+  const method = (result: { steps: Step[]; bracketTotal: number | null; minimumFee: number | null; minimumFeeNote: string | null }) =>
+    infoCard(t('result.calculation_method'), [
+      ...result.steps.map((step, i): Row => [
+        i === 0 ? `${t('result.first_tier')} ${lira(step.tierAmount)}`
+          : step.limit === null ? `${lira(step.from)} ${t('result.above_tier')}` : `${t('result.next_tier')} ${lira(step.tierAmount)}`,
+        `× %${rate(step.rate, language)} = ${lira(step.fee)}`]),
+      [t('result.bracket_total'), money(result.bracketTotal)], [t('result.minimum_fee'), money(result.minimumFee)],
+    ], result.minimumFeeNote);
+
+  /** The lines of a receipt */
+  const receiptLines = (r: Receipt) => `<dl>
+      ${row(t('smm_result.gross_fee'), lira(r.gross))}${row(t('smm_result.withholding'), lira(r.withholding))}
+      ${row(t('smm_result.net_fee'), lira(receiptNet(r.gross, r.withholding)))}${row(t('smm_result.vat'), lira(r.vat))}
+    </dl><dl class="ph-total">${row(t('smm_result.total_collected'), lira(r.total))}</dl>`;
+
+  const detailCards: Record<FormName, (state: State) => string> = {
+    mediation: ({ result, ...state }) => feeCard(t('result.mediation_fee'), result.fee)
+      + infoCard(t('result.calculation_info'), [
+        [t('result.dispute_subject'), state.monetary ? null : t('result.dispute_subject_non_monetary')],
+        [t('result.agreement_status'), t(`agreement_status.short.${state.agreement ? 'agreed' : 'not_agreed'}`)],
+        [t('result.dispute_type'), say(state.types[state.type])], [t('result.tariff_year'), String(state.year)],
+        [t('result.party_count'), state.agreement ? null : state.parties], [t('input.agreement_amount'), money(result.amount)],
+      ], result.noAgreementNote)
+      + (state.agreement ? method(result) : '')
+      + (result.receipt ? `<div class="ph-receipt"><h3>${t('result.calculation_result')}</h3>
+        <p>${t('smm_calculation_type.vat_included_withholding_included')}</p>${receiptLines(result.receipt)}</div>` : ''),
+
+    tenancy: ({ result, ...state }) => {
+      const year: Row = [t('result.tariff_year'), String(state.year)];
+      if (state.attorneyFee) {
+        const title = t('rent_special.calculated_attorney_fee');
+        return (['eviction', 'determination'] as const).map((claim) => result[`${claim}Fee`] === null ? ''
+          : feeCard(`${t(`rent_special.${claim}`)} ${title}`, result[`${claim}Fee`])).join('')
+          + (result.evictionFee === null && result.determinationFee === null ? feeCard(title, result.fee) : '')
+          + infoCard(t('result.calculation_info'), [[t('rent_special.eviction'), money(result.evictionAmount)],
+            [t('rent_special.determination'), money(result.determinationAmount)], [t('rent_special.input_amount'), money(result.totalAmount)], year],
+            result.isMinimumApplied ? '{rent_special.attorney_minimum_applied}' : null, result.courtFeeNote)
+          + (result.warnings.length ? warning(t('rent_special.court_minimum_warnings_title'), result.warnings) : '') + legal(result.legal);
+      }
+      return feeCard(t(result.hasBothTypes ? 'rent_special.total_mediation_fee' : 'result.mediation_fee'), result.fee)
+        + (result.hasBothTypes ? infoCard(null, [[t('rent_special.eviction_mediation_fee'), money(result.evictionFee)],
+          [t('rent_special.determination_mediation_fee'), money(result.determinationFee)]]) : '')
+        + infoCard(t('result.calculation_info'), [[t('rent_special.eviction_original_amount'), money(result.evictionAmount)],
+          [t('rent_special.eviction_calculation_base'), money(result.evictionBase)],
+          [t('rent_special.determination'), money(result.determinationAmount)], year], result.minimumFeeNote)
+        + legal(result.legal);
+    },
+
+    consumer: ({ result, ...state }) => {
+      const shares = (title: string, mediator: string, share: any) => infoCard(t(`consumer_dispute.result.${title}`), [
+        [t('consumer_dispute.payer.consumer'), lira(share.consumer)], [t('consumer_dispute.payer.seller'), lira(share.seller)],
+        [t('consumer_dispute.result.row.ministry'), lira(share.ministry)],
+        [t(`consumer_dispute.result.row.${mediator}`), lira(share.mediator), true]]);
+      const full = shares('first', 'mediator_full', result.full), partial = shares('second', 'mediator_partial', result.partial);
+      return feeCard(t('result.mediation_fee'), result.fee)
+        + infoCard(t('result.calculation_info'), [[t('result.tariff_year'), String(state.year)], [t('input.agreement_amount'), lira(result.amount)],
+          [t('consumer_dispute.payer_label'), say(result.payer)],
+          [t('consumer_dispute.result.row.government_payment'), state.payer === 2 ? null : lira(result.governmentPayment)]])
+        + [`<p class="ph-card ph-legal">${t('consumer_dispute.result.disclaimer')}</p>${full}${partial}`, partial, full][state.payer]
+        + method(result);
+    },
+
+    reinstatement: ({ result, ...state }) => feeCard(t('reinstatement.total_fee'), result.fee, say(result.status))
+      + (state.agreement ? infoCard(t('reinstatement.calculation_breakdown'), [
+        [t('reinstatement.non_reinstatement_compensation'), money(result.compensation)], [t('reinstatement.idle_period_wage'), money(result.idleWage)],
+        [t('reinstatement.other_rights'), money(result.otherRights)], [t('reinstatement.total_amount'), money(result.totalAmount), true],
+        [t('result.tariff_year'), String(state.year)]], result.minimumFeeNote)
+        : infoCard(t('result.calculation_info'), [[`${t('result.mediation_fee')} (x2)`, money(result.fixedFee)],
+          [t('reinstatement.party_count'), String(result.partyCount)], [t('result.tariff_year'), String(state.year)]], result.noAgreementNote)
+          + warning(t('general.warning'), ['{reinstatement.no_agreement_warning}'])) + legal(result.legal),
+
+    serial: ({ result, ...state }) => feeCard(t('result.mediation_fee'), result.fee, say(result.type))
+      + infoCard(t('result.calculation_info'), [[t('serial_disputes.dispute_type_label'), say(result.type)],
+        [t('serial_disputes.file_count_label'), String(result.files)], [t('serial_disputes.fee_per_file'), lira(result.feePerFile)],
+        [t('serial_disputes.tariff_year_label'), String(state.year)]]) + legal(result.legal),
+
+    smm: ({ result }) => `<h3 class="ph-sheet-title">${t('smm_result.title')}</h3>` + result.receipts.map((r: Receipt) => `
+      <div class="ph-receipt"><small>${t('about.smm_receipt')}</small><h3>${say(r.person)}</h3>
+        <dl>${row(t('smm_result.calculated_fee'), lira(result.amount))}<p>${say(result.included)}</p></dl>
+        ${receiptLines(r)}<p class="ph-receipt-note">${t('smm_result.receipt_note')}</p></div>`).join(''),
+
+    attorney: ({ result, ...state }) => {
+      const base = state.monetary ? (state.agreement ? 'agreement_amount' : 'claim_amount') : 'flat_fee';
+      return feeCard(t('attorney_fee.calculated_fee'), result.fee)
+        + infoCard(t('result.calculation_info'), [
+          [t('calculation.type_header'), `${t(`attorney_fee.${state.monetary ? 'monetary' : 'non_monetary'}_type`)}<br>${
+            t(`attorney_fee.${state.agreement ? 'agreed' : 'not_agreed'}`)}`],
+          [t(`attorney_fee.${base}`), money(result.baseAmount)], [t('attorney_fee.court_type'), result.court && say(result.court)],
+          [t('attorney_fee.third_part_fee'), money(result.thirdPartFee)], [t('attorney_fee.bonus_amount'), money(result.bonus)],
+          [t('result.tariff_year'), String(state.year)]], result.isMinimumApplied ? '{attorney_fee.minimum_fee_applied}' : null)
+        + (result.warnings.length ? warning(t('general.warning'), result.warnings) : '') + legal(result.legal);
+    },
   };
+  const details = ({ name, state }: Form) => sheet(say(state.title), detailCards[name](state));
+
   // MARK: Time
 
   const months = (month: number, start: number, today: number) => {
@@ -240,14 +368,14 @@ export function views(language: Language) {
   };
 
   const status = (limit: TimeLimit) =>
-    `<span class="ph-status ${limit.status.isEnded ? 'ph-ended' : limit.status.isNormal ? '' : 'ph-extended'}">${t(limit.status.text)}</span>`;
+    `<span class="ph-status ${limit.status.isEnded ? 'ph-ended' : limit.status.isNormal ? '' : 'ph-extended'}">${say(limit.status.text)}</span>`;
 
   const limitCard = (limit: TimeLimit, i: number) => {
     const end = (label: string, day: number) =>
       `<span><small>${t(label)}</small><b>${longDate(day, language)}</b><small>${weekday(day, language)}</small></span>`;
     return `<button class="ph-card ph-limit" data-do="limit" data-value="${i}">
-      <span class="ph-limit-title"><b>${t(limit.title)}</b>${status(limit)}${svg('right', 16)}</span>
-      <span class="ph-label">${limit.types.map((type) => t(type.name)).join(', ')}</span>
+      <span class="ph-limit-title"><b>${say(limit.title)}</b>${status(limit)}${svg('right', 16)}</span>
+      <span class="ph-label">${limit.types.map((type) => say(type.name)).join(', ')}</span>
       <span class="ph-line" aria-hidden="true">
         <i style="flex:${limit.weeks};--part:${limit.progress}"></i>
         <i style="flex:${limit.extendedWeeks - limit.weeks};--part:${limit.extensionProgress}"></i></span>
@@ -283,8 +411,8 @@ export function views(language: Language) {
     const now = (from: number, to: number, tone: string) => passed > from && passed < to
       ? `<li class="${tone} ph-now"><b>${t(`time_calculation.today_nth_day|${passed}`)}</b></li>` : '';
     const laws = [...new Set(limit.types.map((type) => type.law).filter(Boolean))] as string[];
-    return sheet(t(limit.title), `
-      <h3 class="ph-sheet-title">${t(limit.title)} ${status(limit)}</h3>
+    return sheet(say(limit.title), `
+      <h3 class="ph-sheet-title">${say(limit.title)} ${status(limit)}</h3>
       <div class="ph-card ph-details"><ol class="ph-stops">
         ${stop(t('input.assignment_date'), form.start, 0, '')}${now(0, end, '')}
         ${stop(`${t('time_calculation.deadline')} (${week(limit.weeks)})`, limit.deadline, end, '')}${now(end, extendedEnd, 'ph-extra')}
@@ -292,14 +420,10 @@ export function views(language: Language) {
       </ol></div>
       <div class="ph-card ph-details"><h3>${t('time_calculation.dispute_types')}</h3>
         ${laws.map((law) => `<p class="ph-law">${limit.types.filter((type) => type.law === law)
-          .map((type) => t(type.fullName)).join('<br>')}<small>${t(law)}</small></p>`).join('')}</div>`);
+          .map((type) => say(type.fullName)).join('<br>')}<small>${say(law)}</small></p>`).join('')}</div>`);
   };
 
   // MARK: Everything else
-
-  const inApp = (name: string) => sheet(name, `
-    <div class="ph-in-app"><h3>${name}</h3><p>${p.inApp}<br>${p.inAppMore}</p>
-      <a class="ph-main" href="${appStore}" target="_blank" rel="noopener"><span>${p.get}</span><i>${svg('right', 20)}</i></a></div>`);
 
   const tab = (name: 'home' | 'time', isOn: boolean, day: string) => {
     const [off, dark, on] = name === 'home' ? [images.tabHome, images.tabHomeDark, images.tabHomeOn]
@@ -311,5 +435,5 @@ export function views(language: Language) {
   const tabs = (current: 'home' | 'time', today: number | null) =>
     tab('home', current === 'home', '') + tab('time', current === 'time', today ? String(today % 100) : '');
 
-  return { home, fee, outcome, feeDetails, time, timeDetails, inApp, tabs, isComplete, isTypeMissing, mark, failed: p.failed, toDay };
+  return { home, form, outcome, details, time, timeDetails, tabs, mark, countNote, failed: p.failed };
 }

@@ -14,6 +14,24 @@ const amountFormats = Object.fromEntries((['tr', 'en'] as const).map((language) 
 /** "₺121.600,00" */
 export const currency = (amount: number, language: Language) => `₺${amountFormats[language].format(amount)}`;
 
+/**
+ * Texts of the engine → texts of the app: "{key}" is a text, "{key|3|₺1200.0}" one with values, and everything around
+ * the braces stays. `texts`: the texts of this language (texts.json).
+ */
+export function translate(text: string, texts: Record<string, string>, language: Language): string {
+  let result = text.replace(/₺(\d+(?:\.\d+)?(?:e\+?\d+)?)/g, (_, amount) => currency(Number(amount), language));
+  // The inner braces first: a value can be a text itself
+  for (let before = ''; before !== result;) {
+    before = result;
+    result = result.replace(/\{([^{}]*)\}/g, (_, inside: string) => {
+      const [name, ...values] = inside.split('|');
+      let next = 0;
+      return (texts[name] ?? name).replace(/%(?:(\d)\$)?(?:lld|d|@)/g, (_, place) => values[place ? place - 1 : next++] ?? '');
+    });
+  }
+  return result;
+}
+
 /** 0.015 → "1,5" */
 export const rate = (value: number, language: Language) =>
   new Intl.NumberFormat(locales[language], { maximumFractionDigits: 1, roundingMode: 'halfEven' } as Intl.NumberFormatOptions)

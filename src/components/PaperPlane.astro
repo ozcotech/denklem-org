@@ -1,0 +1,96 @@
+---
+// A paper plane shows where the app is: it comes from the left below the logo, makes a loop, flies over the Mediation
+// Fee button of the phone and leaves on the right. It returns until the visitor uses the phone. Its shadow falls only
+// on the phone. Nothing moves when the system asks for less motion.
+---
+
+<div class="flight" aria-hidden="true">
+  <svg class="flight-trail">
+    <mask id="flight-window" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%"><path /></mask>
+    <path mask="url(#flight-window)" />
+  </svg>
+  <div class="flight-screen"><i></i></div>
+  <svg class="plane" width="58" height="44" viewBox="0 0 58 44">
+    <path fill="#dbe6f2" d="M56 21L2 3l13 17z" />
+    <path fill="#9fb6cf" d="M56 21L15 20l5 19 8.500-12z" />
+    <path fill="#fff" d="M56 21L15 20 5 34z" />
+    <path fill="#c4d4e5" d="M56 21L20 39l4.500-11.800z" />
+  </svg>
+</div>
+
+<script>
+  const layer = document.querySelector<HTMLElement>('.flight')!, phone = document.querySelector<HTMLElement>('.phone')!;
+  const plane = layer.querySelector<SVGElement>('.plane')!, screen = layer.querySelector<HTMLElement>('.flight-screen')!;
+  const shadow = screen.firstElementChild as HTMLElement;
+  const [trailWindow, trail] = layer.querySelectorAll<SVGPathElement>('.flight-trail path');
+  const target = () => phone.querySelector<HTMLElement>('.ph-main-large');
+
+  const pause = 20_000, length = (path: string) => { trail.setAttribute('d', path); return trail.getTotalLength(); };
+  let timer: ReturnType<typeof setTimeout> | undefined, isVisible = false, isFlying = false, isOver = false;
+
+  function fly() {
+    const button = target();
+    if (isOver || isFlying || !isVisible || document.hidden || !button) return;
+    isFlying = true;
+    const area = layer.getBoundingClientRect(), goal = button.getBoundingClientRect(), box = phone.querySelector('.ph-screen')!.getBoundingClientRect();
+    const width = area.width, x = goal.left - area.left + goal.width / 2, y = goal.top - area.top + goal.height / 2;
+    // Below the logo, or from the top of the window when the visitor has scrolled down to the phone
+    const top = Math.max(document.querySelector('.app-logo')!.getBoundingClientRect().bottom, 0) - area.top + 34;
+    const radius = Math.min(52, width * 0.1), middle = width > 959 ? width * 0.47 : width * 0.55, low = top + radius * 2 + 4, k = radius * 0.5523;
+    const loop = `M-70 ${top + 40}C${width * 0.22} ${top - 40} ${middle - width * 0.09} ${low} ${middle} ${low}`
+      + `c${k} 0 ${radius} ${k - radius} ${radius} ${-radius}s${k - radius} ${-radius} ${-radius} ${-radius}`
+      + `s${-radius} ${radius - k} ${-radius} ${radius}s${radius - k} ${radius} ${radius} ${radius}`;
+    const reach = Math.max(70, (x - middle) * 0.4), sink = Math.min(90, (y - low) * 0.35);
+    const toButton = `${loop}C${middle + reach} ${low} ${x - reach} ${y - sink} ${x} ${y}`;
+    const path = `${toButton}C${x + reach * 0.45} ${y + sink * 0.45} ${width - 10} ${y - 30} ${width + 80} ${y - 210}l130 -260`;
+
+    const atButton = length(toButton), all = length(path), part = atButton / all, tail = Math.min(300, all / 4);
+    trailWindow.setAttribute('d', path);
+    trailWindow.style.strokeDasharray = `${tail} ${all}`;
+    Object.assign(screen.style, { left: `${box.left - area.left}px`, top: `${box.top - area.top}px`, width: `${box.width}px`, height: `${box.height}px` });
+    Object.assign(shadow.style, { left: `${area.left - box.left + 14}px`, top: `${area.top - box.top + 30}px` });
+
+    // The same timing for the plane, its shadow and the trail: a little slower where it passes the button
+    const time = { duration: Math.max(5200, all * 3), fill: 'both' as const }, there = part * 1.03 < 0.97 ? part * 1.03 : part;
+    // Point by point along the trail: Safari does not draw the plane while offset-path moves it
+    const points = 120, flight: Keyframe[] = [];
+    for (let i = 0, turn = 0; i <= points; i++) {
+      const way = i / points, at = trail.getPointAtLength(way * all);
+      const from = trail.getPointAtLength(way * all - 2), to = trail.getPointAtLength(way * all + 2);
+      const angle = Math.atan2(to.y - from.y, to.x - from.x) * 180 / Math.PI;
+      // The shorter way round, or the plane would spin back in the middle of the loop
+      turn += ((angle - turn) % 360 + 540) % 360 - 180;
+      flight.push({
+        transform: `translate(${at.x.toFixed(1)}px, ${at.y.toFixed(1)}px) translate(-50%, -50%) rotate(${turn.toFixed(1)}deg)`,
+        offset: way < part ? way / part * there : Math.min(1, there + (way - part) / (1 - part) * (1 - there)),
+      });
+    }
+    for (const thing of [plane, shadow]) thing.animate(flight, time);
+    trailWindow.animate([{ strokeDashoffset: tail + 30 }, { strokeDashoffset: tail + 30 - atButton, offset: there }, { strokeDashoffset: tail + 30 - all }], time);
+    layer.classList.add('is-flying');
+    button.animate([{ filter: 'none', transform: 'none' },
+      { filter: 'brightness(1.22)', transform: 'scale(1.035)', boxShadow: '0 0 0 7px rgba(64, 109, 169, 0.28)', offset: 0.4 },
+      { filter: 'none', transform: 'none' }], { duration: 1000, delay: time.duration * there - 350, easing: 'ease-in-out' });
+    plane.getAnimations()[0].onfinish = () => {
+      isFlying = false;
+      layer.classList.remove('is-flying');
+      wait(pause);
+    };
+  }
+  function wait(milliseconds: number) {
+    clearTimeout(timer);
+    if (!isOver) timer = setTimeout(fly, milliseconds);
+  }
+
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    // On a phone the button is further down: the plane waits until it is on the screen
+    new IntersectionObserver(([entry]) => {
+      isVisible = entry.isIntersecting;
+      if (isVisible) wait(900);
+    }, { threshold: 1 }).observe(target()!);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) wait(2000); });
+    // The visitor has found the app
+    phone.addEventListener('pointerdown', () => { isOver = true; clearTimeout(timer); }, { once: true });
+    phone.addEventListener('focusin', () => { isOver = true; clearTimeout(timer); }, { once: true });
+  }
+</script>

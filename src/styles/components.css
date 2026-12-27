@@ -162,18 +162,6 @@ html[data-theme='dark'] .card .bg-base-200 {
 }
 
 
-/* ── App Screen Cards (About page) ──────────────────────────────────────── */
-
-.app-screen-card {
-  border-radius: var(--radius-card);
-  overflow: hidden;
-  transition: transform 0.3s ease;
-}
-.app-screen-card:hover {
-  transform: translateY(-4px);
-}
-
-
 /* ── Warning Box (About page usage guide) ────────────────────────────────── */
 
 .warning-box {
@@ -188,9 +176,25 @@ html[data-theme='dark'] .warning-box {
 }
 
 
-/* ── Homepage Footer ─────────────────────────────────────────────────────── */
+/* ── Footer ──────────────────────────────────────────────────────────────── */
+/* Every page ends as the screens of the app do: in the sky, above the grass.  */
 
-.homepage-footer h4 { font-size: 1rem; margin-bottom: 0.75rem; }
-.homepage-footer ul { gap: 0.25rem; }
+.site-footer {
+  margin-top: auto; padding: 5rem 0 6.6rem; color: var(--read);
+  background: url('../assets/app/grass.webp') 0 100% / auto 66px repeat-x, linear-gradient(transparent, #c3e1f8 70%, #aad7f6);
+}
+html[data-theme='dark'] .site-footer { background-image: url('../assets/app/grass-dark.webp'), linear-gradient(transparent, #11152a 70%); }
+.site-footer .container { display: grid; gap: 1.6rem; }
+.site-footer .container > div > p { margin-top: 0.7rem; max-width: 21rem; line-height: 1.5; }
+.site-footer nav, .site-footer address { display: flex; flex-wrap: wrap; gap: 0 1.6rem; font-style: normal; }
+.site-footer nav a, .site-footer address a { padding: 0.55rem 0; font-weight: 600; color: var(--navy); }
+.site-footer nav a:hover, .site-footer address a:hover { text-decoration: underline; text-underline-offset: 0.3em; }
+.site-footer a:focus-visible { outline: 3px solid var(--action); outline-offset: 3px; border-radius: 4px; }
+.site-footer small { font-size: 0.9rem; }
 
-footer a.text-primary { color: inherit; }
+@media (min-width: 760px) {
+  .site-footer .container { grid-template-columns: minmax(0, 1fr) auto auto; gap: 2rem clamp(2.5rem, 7vw, 6rem); }
+  .site-footer nav, .site-footer address { flex-direction: column; }
+  .site-footer nav a, .site-footer address a { padding: 0.3rem 0; }
+  .site-footer small { grid-column: 1 / -1; }
+}

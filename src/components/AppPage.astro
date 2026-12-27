@@ -1,0 +1,65 @@
+---
+// The "App" page in both languages: pictures of the app and what each screen is for
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { appStore } from './phone/views';
+import '../styles/app-page.css';
+
+interface Props { language: 'tr' | 'en' }
+const { language } = Astro.props;
+
+const text = {
+  tr: {
+    title: 'Uygulama', description: 'Denklem uygulamasının ekranları: ücret hesaplama, ayrıntılar, makbuz, süre ve mevzuat.',
+    intro: 'Denklem ücretsizdir, reklam göstermez ve internet olmadan da çalışır.',
+    get: 'App Store’dan indir', test: 'Önce ana sayfada deneyin', home: '/',
+    screens: [
+      ['home', 'Ana ekran', 'Bütün hesaplamalar tek ekranda.'],
+      ['fee', 'Arabuluculuk ücreti', 'Tutarı yazıp hesaplayın. Bir cevabı değiştirince ücret kendiliğinden yenilenir.'],
+      ['details', 'Ayrıntılar', 'Hangi dilimin hangi oranla hesaplandığı yazar.'],
+      ['tenancy', 'Kira', 'Tahliye ve kira tespiti, ayrı ayrı veya birlikte.'],
+      ['receipt', 'Serbest meslek makbuzu', 'KDV, stopaj ve net ücret, gerçek ve tüzel kişi için.'],
+      ['time', 'Süre', 'Görevlendirme tarihinden sürenin ve uzatmanın son gününe.'],
+      ['legislation', 'Mevzuat', 'Tarifelerin ve kanunların tam metni. Metin içinde arama yapılır.'],
+      ['settings', 'Görünüm', 'Açık ve koyu görünüm, üç dil. İsterseniz gökyüzü hareketlenir.'],
+    ],
+  },
+  en: {
+    title: 'App', description: 'The screens of the Denklem app: fees, details, receipt, time limits and legislation.',
+    intro: 'Denklem is free, shows no ads and also works offline.',
+    get: 'Get it on the App Store', test: 'Try it on the home page first', home: '/en/',
+    screens: [
+      ['home', 'Home', 'Every calculation on one screen.'],
+      ['fee', 'Mediation fee', 'Enter the amount and calculate. When you change an answer, the fee follows.'],
+      ['details', 'Details', 'See which rate was used for which bracket.'],
+      ['tenancy', 'Tenancy', 'Eviction and rent determination, alone or together.'],
+      ['receipt', 'Freelance receipt', 'VAT, withholding tax and net fee, for real and legal persons.'],
+      ['time', 'Time', 'From the assignment date to the last day of the time limit and its extension.'],
+      ['legislation', 'Legislation', 'The full text of the tariffs and laws, with a search inside the text.'],
+      ['settings', 'Appearance', 'Light and dark, three languages. The sky can move if you like.'],
+    ],
+  },
+}[language];
+const pictures = import.meta.glob<{ default: ImageMetadata }>('../assets/screens/*.webp', { eager: true });
+const picture = (name: string) => pictures[`../assets/screens/${name}-${language}.webp`].default;
+---
+
+<BaseLayout title={text.title} description={text.description} language={language}>
+  <div class="container app-page">
+    <h1>{text.title}</h1>
+    <p class="app-intro">{text.intro}</p>
+    <div class="app-actions">
+      <a class="app-get" href={appStore} target="_blank" rel="noopener">{text.get}</a>
+      <a class="app-test" href={text.home}>{text.test}</a>
+    </div>
+    <ul>
+      {text.screens.map(([name, title, what], i) => (
+        <li>
+          <Image src={picture(name)} alt="" widths={[360, 540, 720]} sizes="(min-width: 960px) 270px, 45vw" loading={i < 4 ? 'eager' : 'lazy'} />
+          <h2>{title}</h2>
+          <p>{what}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</BaseLayout>
