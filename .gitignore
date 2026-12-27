@@ -22,3 +22,8 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# engine: copies of the app files and build output
+engine/Sources/DenklemEngine/App/
+engine/.build/
+engine/check/build/
