@@ -1,25 +1,20 @@
 import { defineCollection, z } from 'astro:content';
 
-const announcements = defineCollection({
+/** The guide: one question per page, in both languages with the same file name */
+const guide = defineCollection({
   type: 'content',
   schema: z.object({
     title: z.string(),
-    date: z.date(),
-    lang: z.enum(['tr', 'en']),
-    link: z.string().optional(),
-    linkText: z.string().optional(),
-    linkExternal: z.boolean().optional().default(false),
-  }),
-});
-
-const blog = defineCollection({
-  type: 'content',
-  schema: z.object({
-    title: z.string(),
-    description: z.string(),
-    date: z.date(),
+    /** The short answer: on the list, at the top of the page and as its description */
+    answer: z.string(),
+    /** The button that opens a form of the phone on the home page */
+    action: z.string(),
+    form: z.enum(['mediation', 'tenancy', 'consumer', 'reinstatement', 'serial', 'smm', 'attorney', 'time']),
+    /** An icon in src/assets/app */
+    picture: z.string(),
+    order: z.number(),
     lang: z.enum(['tr', 'en']),
   }),
 });
 
-export const collections = { announcements, blog };
+export const collections = { guide };

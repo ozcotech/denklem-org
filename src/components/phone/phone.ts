@@ -1,6 +1,6 @@
 // What happens on a tap. The rules are the app's own (its view models in the engine): the first fee comes from Calculate,
 // after that a tapped answer updates it; typing hides it. This file passes the answers on and draws the new state.
-import { startEngine, type Engine, type FormName, type State } from './engine';
+import { screens, startEngine, type Engine, type FormName, type State } from './engine';
 import { readAmount, toDate, toDay, typedAmount, type Language } from './format';
 import { views, type Form, type TimeForm } from './views';
 
@@ -287,6 +287,16 @@ function start(phone: HTMLElement) {
   tick();
   setInterval(tick, 10_000);
   drawTabs();
+
+  // A link from the guide: denklem.org/#tenancy opens the Tenancy form, #time the end dates
+  function openAddress() {
+    const name = location.hash.slice(1);
+    if (name !== 'time' && !(name in screens)) return;
+    if (name === 'time') show('time'); else open(name as FormName);
+    phone.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+  }
+  addEventListener('hashchange', openAddress);
+  openAddress();
 
   // The page first, then the calculation
   const idle = window.requestIdleCallback ?? ((run: () => void) => setTimeout(run, 600));

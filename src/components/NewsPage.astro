@@ -1,0 +1,91 @@
+---
+// Announcements in both languages, the newest first: one more entry on top is all a release needs.
+// The dates are those of the App Store.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { appStore } from './phone/views';
+import '../styles/text-pages.css';
+
+interface Props { language: 'tr' | 'en' }
+const { language } = Astro.props;
+
+interface Entry { date: string; version?: string; tr: [string, string]; en: [string, string]; link?: { href: string; tr: string; en: string } }
+const entries: Entry[] = [
+  { date: '2026-12-27',
+    tr: ['Hesaplama artık sitede de yapılıyor', 'Ana sayfadaki telefonda uygulamanın bütün hesaplamaları çalışıyor. iPhone’u olmayanlar da ücreti buradan hesaplayabilir.'],
+    en: ['Calculate on the website too', 'Every calculation of the app works in the phone on the home page, so you can use it without an iPhone.'],
+    link: { href: '/', tr: 'Hemen deneyin', en: 'Try it now' } },
+  { date: '2026-12-08', version: '2.6.5',
+    tr: ['Kısa tanıtım ve yeni simge', 'Arabuluculuk ücretinin nasıl hesaplandığını adım adım gösteren bir tanıtım eklendi. Ayarlar’dan yeniden izlenebilir. Uygulamanın simgesi yenilendi.'],
+    en: ['A short introduction and a new icon', 'A new introduction shows the mediation fee calculation step by step. You can watch it again in Settings. The app has a new icon.'] },
+  { date: '2026-12-02', version: '2.6.4',
+    tr: ['Parasal olmayan uyuşmazlıklarda anlaşma', 'Bu uyuşmazlıklarda da anlaşma durumu seçilebiliyor. Anlaşma varsa tarifedeki asgari ücret gösteriliyor.'],
+    en: ['Agreements in non-monetary disputes', 'You can now select the agreement status in these disputes too. With an agreement, the minimum fee of the tariff is shown.'] },
+  { date: '2026-11-29', version: '2.6.3',
+    tr: ['2027 avukatlık tarifesi', '2027 Avukatlık Asgari Ücret Tarifesi eklendi. Bütün sonuçlar paylaşılabiliyor, mevzuat metinlerinde arama yapılabiliyor.'],
+    en: ['2027 attorney fee tariff', 'The 2027 Minimum Attorney Fee Tariff has been added. Every result can be shared, and the legislation has a search.'] },
+  { date: '2026-09-07', version: '2.6.1',
+    tr: ['Kaynak kodu açık', 'Uygulamanın kodunu herkes GitHub’da inceleyebilir. Ayarlar’a bağlantısı eklendi.'],
+    en: ['Open source', 'Anyone can read the code of the app on GitHub. Settings now has a link to it.'],
+    link: { href: 'https://github.com/ozcotech/Denklem-SwiftUI', tr: 'GitHub’da görün', en: 'See it on GitHub' } },
+  { date: '2026-05-17', version: '2.6.0',
+    tr: ['Tüketici uyuşmazlıkları', 'Tüketici uyuşmazlıkları için özel hesaplama eklendi.'],
+    en: ['Consumer disputes', 'Consumer disputes have a calculation of their own.'] },
+  { date: '2026-03-07', version: '2.5.5',
+    tr: ['VoiceOver desteği', 'Görme engelli kullanıcılar uygulamayı ekran okuyucuyla kullanabiliyor. Bir yazılımın gerçek gücü bazen kaç kişinin kullandığı değil, kimin kullanabildiğidir.'],
+    en: ['VoiceOver support', 'Blind and visually impaired people can use the app with the screen reader. The true power of software is sometimes not how many people use it, but who can use it.'] },
+  { date: '2026-02-20', version: '2.5.2',
+    tr: ['İsveççe', 'Türkçe ve İngilizceden sonra uygulamanın üçüncü dili İsveççe oldu.'],
+    en: ['Swedish', 'After Turkish and English, Swedish is the third language of the app.'] },
+  { date: '2026-02-13', version: '2.4.4',
+    tr: ['Kira uyuşmazlıkları', 'Tahliye ve kira tespitinde arabuluculuk ve avukatlık ücreti hesaplanabiliyor.'],
+    en: ['Tenancy disputes', 'The mediation and attorney fee can be calculated for eviction and rent determination.'] },
+  { date: '2026-02-05', version: '2.3.0',
+    tr: ['İşe iade ve seri uyuşmazlık', 'İşe iade ve seri uyuşmazlıklar için arabuluculuk ücreti hesaplaması eklendi.'],
+    en: ['Reinstatement and serial disputes', 'The mediation fee can be calculated for reinstatement and for serial disputes.'] },
+  { date: '2026-02-01', version: '2.1.0',
+    tr: ['Avukatlık ücreti', 'Arabuluculukta avukatlık ücreti hesaplaması eklendi.'],
+    en: ['Attorney fee', 'The attorney fee in mediation can be calculated.'] },
+  { date: '2026-01-16', version: '2.0.0',
+    tr: ['2026 tarifesi ve yeni tasarım', '2026 Arabuluculuk Asgari Ücret Tarifesi eklendi, uygulama iPhone için baştan yazıldı.'],
+    en: ['2026 tariff and a new design', 'The 2026 mediation tariff has been added, and the app was written anew for iPhone.'] },
+  { date: '2025-06-04', version: '1.0',
+    tr: ['Denklem App Store’da', 'Uygulamanın ilk sürümü yayınlandı.'],
+    en: ['Denklem is on the App Store', 'The first version of the app was released.'] },
+];
+
+const text = {
+  tr: { title: 'Duyurular', description: 'Denklem uygulamasındaki yenilikler, en yeniden eskiye.', intro: 'Uygulamadaki ve sitedeki yenilikler.', get: 'App Store’dan güncelle', version: 'Sürüm' },
+  en: { title: 'Announcements', description: 'What is new in the Denklem app, the newest first.', intro: 'What is new in the app and on this site.', get: 'Update on the App Store', version: 'Version' },
+}[language];
+const day = (date: string) => new Date(`${date}T12:00:00Z`).toLocaleDateString(language === 'tr' ? 'tr-TR' : 'en-US', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const address = (href: string) => (href === '/' && language === 'en' ? '/en/' : href);
+---
+
+<BaseLayout title={`${text.title} - Denklem`} description={text.description} language={language}>
+  <div class="container text-page">
+    <h1>{text.title}</h1>
+    <p class="page-intro">{text.intro}</p>
+    <a class="page-button" href={appStore} target="_blank" rel="noopener">{text.get}</a>
+    <ol class="news">
+      {entries.map((entry, i) => (
+        <li>
+          <div class="news-when">
+            <time datetime={entry.date}>{day(entry.date)}</time>
+            {entry.version && <span>{text.version} {entry.version}</span>}
+          </div>
+          {i === 0 && (
+            <svg class="news-plane" width="40" height="30" viewBox="0 0 58 44" aria-hidden="true">
+              <path fill="#dbe6f2" d="M56 21L2 3l13 17z" /><path fill="#9fb6cf" d="M56 21L15 20l5 19 8.500-12z" />
+              <path fill="#fff" d="M56 21L15 20 5 34z" /><path fill="#c4d4e5" d="M56 21L20 39l4.500-11.800z" />
+            </svg>
+          )}
+          <div class="news-what">
+            <h2>{entry[language][0]}</h2>
+            <p>{entry[language][1]}</p>
+            {entry.link && <a href={address(entry.link.href)} {...(entry.link.href.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {})}>{entry.link[language]}</a>}
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</BaseLayout>
