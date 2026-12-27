@@ -20,11 +20,18 @@ const moved = {
     .map((name) => [`/announcements/${name}`, '/announcements/'])),
 };
 
+// The privacy policy has one text per language, on GitHub: the app and App Store Connect use the same pages,
+// and they stay online even without this domain
+const privacy = {
+  '/privacy': 'https://ozcotech.github.io/denklem-privacy/',
+  '/en/privacy': 'https://ozcotech.github.io/Denklem-privacy-en/',
+};
+
 // https://astro.build/config
 export default defineConfig({
   site: 'https://denklem.org',
 
-  redirects: { ...moved, ...Object.fromEntries(Object.entries(moved).map(([from, to]) => [`/en${from}`, `/en${to}`])) },
+  redirects: { ...privacy, ...moved, ...Object.fromEntries(Object.entries(moved).map(([from, to]) => [`/en${from}`, `/en${to}`])) },
 
   i18n: {
     defaultLocale: 'tr',

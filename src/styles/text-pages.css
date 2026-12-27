@@ -1,4 +1,4 @@
-/* ─── Guide, announcements and privacy ───────────────────────────────────────
+/* ─── Guide and announcements ───────────────────────────────────────
    No cards: the title of a part on the left, its text on the right, thin lines between them. */
 
 .text-page { padding-top: 3rem; padding-bottom: 4rem; }
@@ -33,7 +33,7 @@
 .reading strong { font-weight: 700; color: var(--navy); }
 .reading ul { padding-left: 1.2rem; list-style: disc; }
 .reading li + li { margin-top: 0.4rem; }
-.reading a, .policy a, .news-what a { font-weight: 600; color: var(--navy); text-decoration: underline; text-underline-offset: 0.25em; text-decoration-thickness: 1px; }
+.reading a, .news-what a { font-weight: 600; color: var(--navy); text-decoration: underline; text-underline-offset: 0.25em; text-decoration-thickness: 1px; }
 .reading table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; line-height: 1.4; }
 .reading th { font-weight: 600; color: var(--navy); vertical-align: bottom; }
 .reading :is(th, td) { padding: 0.65rem 0.9rem 0.65rem 0; border-bottom: 1px solid var(--line); text-align: left; }
@@ -65,12 +65,6 @@
 .news-what p { margin-top: 0.35rem; line-height: 1.55; color: var(--read); }
 .news-what a { display: inline-block; margin-top: 0.5rem; }
 
-/* Privacy */
-.policy { margin-top: 2.4rem; }
-.policy section { padding: 1.5rem 0; border-top: 1px solid var(--line); }
-.policy h2 { font-size: 1.15rem; font-weight: 650; line-height: 1.35; color: var(--navy); }
-.policy p { margin-top: 0.4rem; max-width: 42rem; line-height: 1.6; color: var(--read); }
-
 @media (max-width: 480px) {
   .reading table { font-size: 0.94rem; }
   .reading :is(th, td) { padding-right: 0.5rem; }
@@ -87,6 +81,4 @@
   .news-plane { left: calc(13.5rem - 19px); }
   .news-when { position: absolute; left: 0; top: 0.1rem; width: 12rem; flex-direction: column; }
   .news-what { margin-top: 0; }
-  .policy section { display: grid; grid-template-columns: 16.6rem minmax(0, 42rem); }
-  .policy p { margin-top: 0; }
 }

@@ -64,7 +64,7 @@ The blog became the guide: one question per page, no dates in the list, no cards
 |---|---|---|
 | Guide | `src/content/guide/tr`, `en` (same file names), `src/components/GuideList.astro`, `GuidePage.astro`, `guide.ts` | a new file in both folders is a new question; `form` names the form the button opens |
 | Announcements | `src/components/NewsPage.astro` | one more entry on top of the list; dates are those of the App Store |
-| Privacy | `src/components/PrivacyPage.astro` | both languages in one file |
+| Privacy | not on this site: `/privacy/` and `/en/privacy/` lead to the GitHub pages of the repositories `denklem-privacy` (tr), `Denklem-privacy-en`, `Denklem-sekretess-sv` | the app and App Store Connect use the same three pages; change the text in all three `index.html` files |
 | Old addresses | `redirects` in `astro.config.mjs` | |
 
 - A link such as `/#tenancy` or `/#time` opens that form in the phone of the home page (`openAddress` in `phone.ts`).
