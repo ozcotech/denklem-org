@@ -1,209 +1,27 @@
 ---
-import Accordion from './Accordion.astro';
-const currentYear = new Date().getFullYear();
+// The foot of every page: the app's name, the pages, contact, and the grass the app stands on
+import Navigation from './Navigation.astro';
+import { appStore } from './phone/views';
+import appIcon from '../assets/app/app-icon.webp';
 
-const { pathname } = Astro.url;
-const isEnglish = pathname.startsWith('/en');
-const isHomePage = pathname === '/' || pathname === '/en' || pathname === '/en/';
-
-// Translations object
-const texts = {
-  tr: {
-    description: "Arabuluculuk ücreti hesaplama, süre takibi ve serbest meslek makbuzu hesaplaması için geliştirilmiş mobil uygulama.",
-    quickLinks: "Hızlı Linkler",
-    contact: "İletişim",
-    about: "Uygulama Hakkında",
-    announcements: "Duyurular",
-    blog: "Blog",
-    privacy: "Gizlilik Politikası",
-    copyright: "Tüm hakları saklıdır.",
-    tagline: "Arabuluculuk Ücreti Hesaplama Programı",
-    copied: "Kopyalandı!",
-    email: "E-posta"
-  },
-  en: {
-    description: "Mobile application developed for mediation fee calculation, time tracking and freelance invoice calculation.",
-    quickLinks: "Quick Links",
-    contact: "Contact",
-    about: "About Application",
-    announcements: "Announcements",
-    blog: "Blog",
-    privacy: "Privacy Policy",
-    copyright: "All rights reserved.",
-    tagline: "Mediation Fee Calculation Program",
-    copied: "Copied!",
-    email: "Email"
-  }
-};
-
-const t = texts[isEnglish ? 'en' : 'tr'];
-const baseUrl = isEnglish ? '/en' : '';
+const isEnglish = /^\/en(\/|$)/.test(Astro.url.pathname);
+const text = isEnglish
+  ? { home: '/en/', what: 'Free mediation fee calculator for iPhone.', pages: 'Pages', contact: 'Contact', rights: 'All rights reserved.' }
+  : { home: '/', what: 'iPhone için ücretsiz arabuluculuk ücreti hesaplama uygulaması.', pages: 'Sayfalar', contact: 'İletişim', rights: 'Tüm hakları saklıdır.' };
 ---
 
-<footer class={`bg-base-100 mt-auto ${isHomePage ? 'homepage-footer' : ''}`}>
-  <div class="container py-8">
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-      <!-- Logo and Description -->
-      <div>
-        <h3 class="text-lg font-bold text-primary mb-4 gradient-text">Denklem</h3>
-        <p class="text-base-content/70">
-          {t.description}
-        </p>
-      </div>
-
-      <!-- Quick Links -->
-      <div>
-        {isHomePage ? (
-          <!-- Compact link list for the homepage -->
-          <div>
-            <h4 class="text-lg font-semibold mb-3">{t.quickLinks}</h4>
-            <div class="grid grid-cols-2 gap-x-4 gap-y-2">
-              <a href={`${baseUrl}/about`} class="link link-hover text-sm">{t.about}</a>
-              <a href={`${baseUrl}/announcements`} class="link link-hover text-sm">{t.announcements}</a>
-              <a href={`${baseUrl}/blog`} class="link link-hover text-sm">{t.blog}</a>
-              <a href={`${baseUrl}/privacy`} class="link link-hover text-sm">{t.privacy}</a>
-            </div>
-          </div>
-        ) : (
-          <!-- Accordion for other pages -->
-          <Accordion title={t.quickLinks}>
-            <ul class="space-y-2">
-              <li><a href={`${baseUrl}/about`} class="link link-hover">{t.about}</a></li>
-              <li><a href={`${baseUrl}/blog`} class="link link-hover">{t.blog}</a></li>
-              <li><a href={`${baseUrl}/announcements`} class="link link-hover">{t.announcements}</a></li>
-              <li><a href={`${baseUrl}/privacy`} class="link link-hover">{t.privacy}</a></li>
-            </ul>
-          </Accordion>
-        )}
-      </div>      <!-- Contacts and Links -->
-      <div>
-        {isHomePage ? (
-          <!-- Compact communication for the homepage -->
-          <div>
-            <h4 class="text-lg font-semibold mb-3">{t.contact}</h4>
-            <ul class="space-y-2">
-              <li>
-                <button
-                  class="text-sm text-base-content/70 bg-base-100/20 hover:bg-base-100/40 pr-2 py-1 rounded transition flex items-center gap-1"
-                  data-email="info@denklem.org"
-                  title="info@denklem.org"
-                >
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
-                  </svg>
-                  {t.email}
-                </button>
-              </li>
-              <li>
-                <a
-                  href="https://github.com/ozcotech/Denklem-SwiftUI"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="link link-hover text-primary flex items-center gap-1 text-sm"
-                >
-                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                    <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
-                  </svg>
-                  GitHub
-                </a>
-              </li>
-            </ul>
-          </div>
-        ) : (
-          <!-- Accordion for other pages -->
-          <Accordion title={t.contact}>
-            <ul class="space-y-2">
-              <li>
-                <button
-                  class="text-base-content/70 bg-base-100/20 hover:bg-base-100/40 pr-2 py-1 rounded transition flex items-center gap-1"
-                  data-email="info@denklem.org"
-                  title="info@denklem.org"
-                >
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
-                  </svg>
-                  {t.email}
-                </button>
-              </li>
-              <li>
-                <a 
-                  href="https://github.com/ozcotech/Denklem-SwiftUI" 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  class="link link-hover text-primary flex items-center gap-1"
-                >
-                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                    <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
-                  </svg>
-                  GitHub
-                </a>
-              </li>
-            </ul>
-          </Accordion>
-        )}
-      </div>
+<footer class="site-footer">
+  <div class="container">
+    <div>
+      <a href={text.home} class="app-logo"><img src={appIcon.src} width="42" height="42" alt="" loading="lazy" />Denklem</a>
+      <p>{text.what}</p>
     </div>
-    
-    <div class="divider"></div>
-    
-    <!-- Footer bottom: copyright and hosting info -->
-    <div class="flex flex-col md:flex-row items-center justify-between text-base-content/70 space-y-1 md:space-y-0">
-      <div class="text-center md:text-left">
-        <p>&copy; {currentYear} Denklem. {t.copyright}</p>
-        <p class="text-sm mt-1">{t.tagline}</p>
-      </div>
-      <div class="security-info flex items-center space-x-4 text-xs">
-        <span id="secure-connection" class="flex items-center space-x-1">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 security-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24">
-            <path d="M12 17a2 2 0 100-4 2 2 0 000 4zm6-7h-1V7a5.002 5.002 0 00-10 0v3H6a2 2 0 00-2 2v8a2 2 0 002 2h12a2 2 0 002-2v-8a2 2 0 00-2-2zm-8-3a3 3 0 016 0v3H10V7z"/>
-          </svg>
-          <span>Secure Connection (SSL)</span>
-        </span>
-        <span class="hosting-info">
-          Hosted by <a href="https://pages.github.com/" target="_blank" rel="noopener noreferrer" class="underline">GitHub Pages</a>
-        </span>
-      </div>
-      <script is:inline>
-        const secureEl = document.getElementById('secure-connection');
-        const iconEl = secureEl.querySelector('.security-icon');
-        if (window.location.protocol === 'https:') {
-          iconEl.classList.add('text-green-500');
-        } else {
-          iconEl.classList.add('text-red-500');
-        }
-      </script>
-    </div>
+    <nav aria-label={text.pages}><Navigation /></nav>
+    <address aria-label={text.contact}>
+      <a href="mailto:info@denklem.org">info@denklem.org</a>
+      <a href="https://github.com/ozcotech/Denklem-SwiftUI" target="_blank" rel="noopener">GitHub</a>
+      <a href={appStore} target="_blank" rel="noopener">App Store</a>
+    </address>
+    <small>&copy; {new Date().getFullYear()} Denklem. {text.rights}</small>
   </div>
-
-  <!-- Toast notification -->
-  <div id="copy-toast" class="toast fixed bottom-4 right-4 opacity-0 transition-opacity duration-300 pointer-events-none">
-    <div class="bg-base-100 text-base-content px-4 py-2 rounded shadow">{t.copied}</div>
-  </div>
-
-  <script is:inline>
-    // Email copy functionality
-    document.addEventListener('click', (e) => {
-      const btn = e.target.closest('button[data-email]');
-      if (!btn) return;
-      navigator.clipboard.writeText(btn.dataset.email).then(() => {
-        const toast = document.getElementById('copy-toast');
-        toast.classList.remove('opacity-0');
-        setTimeout(() => toast.classList.add('opacity-0'), 2000);
-      });
-    });
-
-    // Click outside to close accordions in footer
-    document.addEventListener('click', function(event) {
-      // Select all ‘details’ elements (accordions) in the footer
-      const accordions = document.querySelectorAll('footer details.collapse');
-      
-      accordions.forEach(accordion => {
-        // If the accordion is open and the click is outside the accordion
-        if (accordion.hasAttribute('open') && !accordion.contains(event.target)) {
-          // Close the accordion
-          accordion.removeAttribute('open');
-        }
-      });
-    });
-  </script>
 </footer>

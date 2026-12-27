@@ -1,10 +1,10 @@
-// What happens on a tap. The same rules as in the app (MediationFeeViewModel, TimeCalculationViewModel): the first fee
-// comes from Calculate, after that a tapped answer updates it; typing hides it.
-import { startEngine, type Engine } from './engine';
+// What happens on a tap. The rules are the app's own (its view models in the engine): the first fee comes from Calculate,
+// after that a tapped answer updates it; typing hides it. This file passes the answers on and draws the new state.
+import { startEngine, type Engine, type FormName, type State } from './engine';
 import { readAmount, toDate, toDay, typedAmount, type Language } from './format';
-import { views, type FeeForm, type TimeForm } from './views';
+import { views, type Form, type TimeForm } from './views';
 
-type Screen = 'home' | 'fee' | 'time';
+type Screen = 'home' | 'form' | 'time';
 
 function start(phone: HTMLElement) {
   const language = phone.dataset.language as Language;
@@ -17,19 +17,14 @@ function start(phone: HTMLElement) {
   let loading: Promise<Engine | null> | null = null;
   let today = toDay(new Date());
 
-  const fee: FeeForm = {
-    year: 0, years: [], isMonetary: true, hasAgreement: true, disputeType: null, amount: '', amountValue: 0,
-    partyCount: '2', disputeTypes: [], attempts: 0, result: null, error: null, openMenu: null,
-  };
+  /** The open form; it stays while the visitor looks at the other tab */
+  let form: Form | null = null;
   const time: TimeForm = { start: today, today, limits: [], month: null };
 
   // MARK: Engine
 
   const load = () => loading ??= startEngine(phone.dataset.engine!, today).then((started) => {
     engine = started;
-    fee.years = started.years;
-    fee.year = started.currentYear;
-    fee.disputeTypes = started.disputeTypes;
     updateLimits();
     return started;
   }).catch((error) => {
@@ -43,25 +38,31 @@ function start(phone: HTMLElement) {
   const drawTabs = () => { tabBox.innerHTML = view.tabs(screen === 'time' ? 'time' : 'home', today); };
   const draw = () => {
     const top = find('.ph-scroll')?.scrollTop ?? 0;
-    screenBox.innerHTML = view[screen](screen === 'time' ? time : fee as any);
+    screenBox.innerHTML = screen === 'time' ? view.time(time) : form ? view.form(form) : view.home();
     find('.ph-scroll')?.scrollTo(0, top);
     phone.dataset.screen = screen;
   };
   /** Without the field the visitor is typing in */
   const drawOutcome = () => {
-    find('.ph-outcome')!.innerHTML = view.outcome(fee);
-    find('.ph-type-mark')!.innerHTML = view.isTypeMissing(fee) ? view.mark : '';
+    find('.ph-outcome')!.innerHTML = view.outcome(form!);
+    phone.querySelectorAll<HTMLElement>('[data-mark]').forEach((place) => {
+      place.innerHTML = form!.state.missing.includes(place.dataset.mark!) ? view.mark : '';
+    });
   };
 
+  async function ready() {
+    if (engine) return true;
+    phone.classList.add('ph-loading');
+    const started = await load();
+    phone.classList.remove('ph-loading');
+    if (!started) screenBox.innerHTML = `<p class="ph-error ph-failed" role="alert">${view.failed}</p>`;
+    return !!started;
+  }
+
   async function show(next: Screen) {
-    if (next !== 'home' && !engine) {
-      phone.classList.add('ph-loading');
-      const started = await load();
-      phone.classList.remove('ph-loading');
-      if (!started) { screenBox.innerHTML = `<p class="ph-error ph-failed" role="alert">${view.failed}</p>`; return; }
-    }
+    if (next !== 'home' && !await ready()) return;
     screen = next;
-    fee.openMenu = null;
+    if (form) form.openMenu = null;
     time.month = null;
     drawTabs();
     draw();
@@ -85,38 +86,59 @@ function start(phone: HTMLElement) {
     if (opener) find(opener)?.focus({ preventScroll: true });
   }
 
-  // MARK: Mediation Fee
+  // MARK: Forms
+
+  async function open(name: FormName) {
+    if (!await ready()) return;
+    engine!.setToday(today);
+    form = { name, state: engine!.open(name), typed: {}, openMenu: null };
+    show('form');
+  }
+
+  function update(state: State) {
+    form!.state = state;
+    // The app clears an amount when it no longer belongs to the answers
+    for (const field of state.empty) form!.typed[field] = '';
+  }
+
+  /** A tapped answer */
+  function answer(field: string, value: number) {
+    update(engine!.set(field, value));
+    form!.openMenu = null;
+    draw();
+  }
+  /** A typed one: the field itself is not drawn again */
+  function typed(field: string, value: number) {
+    if (form!.state.result) engine!.editingBegan();
+    update(engine!.set(field, value));
+    drawOutcome();
+  }
 
   function calculate() {
-    fee.error = fee.result = null;
-    const needsAmount = fee.isMonetary && fee.hasAgreement;
-    fee.amountValue = needsAmount ? readAmount(fee.amount, language) : 0;
-    const answer = engine!.mediationFee({
-      year: fee.year, disputeType: fee.disputeType!, isMonetary: fee.isMonetary, hasAgreement: fee.hasAgreement,
-      partyCount: Number(fee.partyCount), amount: fee.amountValue,
-    });
-    if ('error' in answer) fee.error = answer.error; else fee.result = answer;
-  }
-  const hideResult = () => { fee.result = fee.error = null; };
-
-  /** A tapped answer updates a fee that is on the screen; without one nothing is calculated */
-  function answered(change: () => void) {
-    const hadResult = fee.result !== null;
-    change();
-    hideResult();
-    fee.openMenu = null;
-    if (hadResult && view.isComplete(fee)) {
-      calculate();
-      if (!fee.result) hideResult();
-    }
+    update(engine!.calculate());
     draw();
+    find('.ph-fee')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
 
-  function setMonetary(isMonetary: boolean) {
-    if (isMonetary === fee.isMonetary) return;
-    Object.assign(fee, { isMonetary, hasAgreement: true, disputeType: null, amount: '', partyCount: '2', attempts: 0, openMenu: null });
-    hideResult();
+  function closeMenu() {
+    const field = form?.openMenu;
+    if (!field) return;
+    form!.openMenu = null;
     draw();
+    find(`[data-do="menu"][data-value="${field}"]`)?.focus({ preventScroll: true });
+  }
+
+  /** The buttons and the note of a number, without the field */
+  let noteTimer: ReturnType<typeof setTimeout> | undefined;
+  function drawCount(input: HTMLInputElement) {
+    const { kind, minimum } = input.dataset, value = Number(input.value), box = input.closest('.ph-question')!;
+    box.querySelector<HTMLButtonElement>('[data-value="-1"]')!.disabled = value <= Number(minimum);
+    box.querySelector<HTMLButtonElement>('[data-value="1"]')!.disabled = value >= 1000;
+    const place = box.querySelector<HTMLElement>('.ph-wrong')!, text = view.countNote(kind!, input.value, Number(minimum));
+    clearTimeout(noteTimer);
+    if (!text) place.hidden = true;
+    // "1" can be the beginning of "12"
+    else noteTimer = setTimeout(() => { place.textContent = text; place.hidden = false; }, 700);
   }
 
   // MARK: Time
@@ -140,33 +162,40 @@ function start(phone: HTMLElement) {
   // MARK: Taps
 
   const actions: Record<string, (value: string, target: HTMLElement) => void> = {
-    fee: () => show('fee'),
-    back: () => { hideResult(); show('home'); },
-    tab: (value) => { closeSheet(); show(value as Screen); },
-    app: (_, target) => openSheet(view.inApp(target.dataset.name!), `[data-name="${target.dataset.name}"]`),
+    open: (value) => open(value as FormName),
+    back: () => { form = null; show('home'); },
+    // Like in the app: the calculation tab keeps its screen, a second tap leads to the beginning
+    tab: (value) => {
+      closeSheet();
+      if (value === 'home' && screen !== 'time') form = null;
+      show(value === 'time' ? 'time' : form ? 'form' : 'home');
+    },
     close: closeSheet,
 
-    monetary: (value) => setMonetary(value === '1'),
-    agreement: (value) => { if ((value === '1') !== fee.hasAgreement) answered(() => { fee.hasAgreement = value === '1'; }); },
+    set: (value, target) => { if (target.getAttribute('aria-checked') !== 'true') answer(target.dataset.field!, Number(value)); },
+    toggle: (_, target) => answer(target.dataset.field!, 1),
     menu: (value) => {
-      fee.openMenu = fee.openMenu === value ? null : value as FeeForm['openMenu'];
+      if (form!.openMenu === value) return closeMenu();
+      form!.openMenu = value;
       draw();
-      const chosen = find('.ph-menu [aria-checked="true"]') ?? find('.ph-menu button');
-      chosen?.focus({ preventScroll: true });
+      (find('.ph-menu [aria-checked="true"]') ?? find('.ph-menu button'))?.focus({ preventScroll: true });
     },
-    'choose-type': (value) => { answered(() => { fee.disputeType = Number(value); }); find('.ph-choice')?.focus({ preventScroll: true }); },
-    'choose-year': (value) => { answered(() => { fee.year = fee.years[Number(value)]; }); find('.ph-year')?.focus({ preventScroll: true }); },
-    parties: (value) => answered(() => {
-      fee.partyCount = String(Math.min(1000, Math.max(2, (Number(fee.partyCount) || 0) + Number(value))));
-    }),
-    clear: () => { fee.amount = ''; hideResult(); draw(); find('#ph-amount')!.focus(); },
-    calculate: () => {
-      if (!view.isComplete(fee)) { fee.attempts++; draw(); return; }
-      calculate();
-      draw();
-      find('.ph-fee')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    choose: (value, target) => {
+      const field = target.dataset.field!;
+      answer(field, Number(value));
+      find(`[data-do="menu"][data-value="${field}"]`)?.focus({ preventScroll: true });
     },
-    details: () => openSheet(view.feeDetails(fee), '.ph-fee'),
+    count: (value, target) => {
+      const field = target.dataset.field!, minimum = Number(find(`[data-count="${field}"]`)!.dataset.minimum);
+      answer(field, Math.min(1000, Math.max(minimum, (Number(form!.state[field]) || 0) + Number(value))));
+    },
+    clear: (_, target) => {
+      const field = target.dataset.field!;
+      answer(field, NaN);
+      find(`[data-amount="${field}"]`)!.focus();
+    },
+    calculate,
+    details: () => openSheet(view.details(form!), '.ph-fee'),
 
     step: (value) => setStart(moved(time.start, Number(value))),
     today: () => { time.month = null; setStart(today); },
@@ -184,11 +213,11 @@ function start(phone: HTMLElement) {
   phone.addEventListener('click', (event) => {
     const target = (event.target as HTMLElement).closest<HTMLElement>('[data-do]');
     if (!target) {
-      if (fee.openMenu) { fee.openMenu = null; draw(); }
+      closeMenu();
       return;
     }
-    const { do: action, value = '' } = target.dataset;
-    const focus = `[data-do="${action}"]${value ? `[data-value="${value}"]` : ''}`;
+    const { do: action, value = '', field } = target.dataset;
+    const focus = `[data-do="${action}"]${field ? `[data-field="${field}"]` : ''}${value ? `[data-value="${value}"]` : ''}`;
     actions[action!]?.(value, target);
     // The button was drawn again: the keyboard stays where it was
     if (!phone.contains(document.activeElement) && !sheetBox.firstElementChild) find(focus)?.focus({ preventScroll: true });
@@ -196,38 +225,44 @@ function start(phone: HTMLElement) {
 
   phone.addEventListener('input', (event) => {
     const field = event.target as HTMLInputElement;
-    if (field.id === 'ph-amount') {
+    const { amount, count } = field.dataset;
+    if (amount) {
       const fromEnd = field.value.length - (field.selectionEnd ?? field.value.length);
-      const typed = typedAmount(field.value, fee.amount, language);
-      field.value = fee.amount = typed;
-      const caret = Math.max(0, typed.length - fromEnd);
+      const text = typedAmount(field.value, form!.typed[amount] ?? '', language);
+      field.value = form!.typed[amount] = text;
+      const caret = Math.max(0, text.length - fromEnd);
       field.setSelectionRange(caret, caret);
-      find('.ph-clear')!.hidden = !typed;
-    } else if (field.id === 'ph-parties') {
-      field.value = fee.partyCount = field.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 4);
+      find(`[data-do="clear"][data-field="${amount}"]`)!.hidden = !text;
+      typed(amount, readAmount(text, language));
+    } else if (count) {
+      field.value = field.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 4);
+      typed(count, field.value ? Number(field.value) : NaN);
+      drawCount(field);
     }
-    hideResult();
-    drawOutcome();
   });
   phone.addEventListener('focusin', (event) => {
     const field = event.target as HTMLInputElement;
-    if (field.id === 'ph-parties') field.select();
-    if (field.matches('#ph-parties, #ph-amount') && fee.result) { hideResult(); drawOutcome(); }
+    if (field.dataset.count) field.select();
+    if (field.matches('[data-count], [data-amount]') && form?.state.result) { update(engine!.editingBegan()); drawOutcome(); }
   });
   phone.addEventListener('focusout', (event) => {
     const field = event.target as HTMLInputElement;
-    if (field.id !== 'ph-parties') return;
-    if (!fee.partyCount) fee.partyCount = '2';
-    // Shows or hides the note about the limits; after the tap that ended the typing
-    setTimeout(() => { if (screen === 'fee' && document.activeElement?.id !== 'ph-parties') draw(); }, 200);
+    // At least two parties; the number of files stays open
+    if (field.dataset.kind !== 'party' || field.value || !field.isConnected) return;
+    field.value = field.dataset.minimum!;
+    typed(field.dataset.count!, Number(field.value));
+    drawCount(field);
   });
   phone.addEventListener('keydown', (event) => {
     const target = event.target as HTMLElement;
     if (event.key === 'Escape') {
       if (sheetBox.firstElementChild) closeSheet();
-      else if (fee.openMenu) { const menu = fee.openMenu; fee.openMenu = null; draw(); find(menu === 'year' ? '.ph-year' : '.ph-choice')?.focus(); }
-    } else if (event.key === 'Enter' && target.matches('#ph-amount, #ph-parties')) {
-      actions.calculate('', target);
+      else closeMenu();
+    } else if (event.key === 'Enter' && target.matches('[data-amount], [data-count]')) {
+      // The next empty amount, then the fee
+      const amounts = [...phone.querySelectorAll<HTMLInputElement>('[data-amount]')];
+      const next = amounts.slice(amounts.indexOf(target as HTMLInputElement) + 1).find((amount) => !amount.value);
+      if (next) next.focus(); else calculate();
     } else if (['ArrowDown', 'ArrowUp'].includes(event.key) && target.closest('.ph-menu')) {
       event.preventDefault();
       const items = [...phone.querySelectorAll<HTMLElement>('.ph-menu button')];

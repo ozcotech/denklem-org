@@ -1,17 +1,38 @@
 // The calculation of the app (src/assets/engine/denklem.bin, made by scripts/build-engine.sh). This file only passes
 // questions and answers. Nothing leaves the browser.
 
+/** The forms and their fields. The places are the numbers in Web/Forms.swift. */
+export const screens = {
+  mediation: ['year', 'monetary', 'agreement', 'type', 'parties', 'amount'],
+  tenancy: ['year', 'attorneyFee', 'eviction', 'determination', 'evictionAmount', 'determinationAmount'],
+  consumer: ['year', 'payer', 'amount'],
+  reinstatement: ['year', 'agreement', 'parties', 'compensation', 'idleWage', 'otherRights'],
+  serial: ['year', 'commercial', 'files'],
+  smm: ['year', 'vat', 'withholding', 'amount'],
+  attorney: ['year', 'monetary', 'agreement', 'court', 'amount'],
+} as const;
+export type FormName = keyof typeof screens;
+
+/** What the app knows about a form after every answer. Texts are keys of texts.json (see `translate`). */
+export interface State {
+  title: string; years: number[]; year: number | null;
+  /** Calculate can be tapped */
+  can: boolean; error: string | null;
+  /** Fields with a mark: the answer is missing */
+  missing: string[];
+  /** Amounts without a text */
+  empty: string[];
+  /** The fees below the button: title and amount */
+  fees: [string, number][];
+  /** For the details screen; null without a fee */
+  result: any;
+  /** The answers of this form */
+  [answer: string]: any;
+}
+
 export interface Step { tierAmount: number; rate: number; fee: number; limit: number | null; from: number }
-export interface Receipt { gross: number; withholding: number; net: number; vat: number; total: number }
-export interface Fee {
-  fee: number; steps: Step[]; bracketTotal: number | null; minimumFee: number | null;
-  /** Texts are keys of texts.json, with values after "|" */
-  minimumFeeNote: string | null; noAgreementNote: string | null;
-  receipt: Receipt | null;
-}
-export interface FeeQuestion {
-  year: number; disputeType: number; isMonetary: boolean; hasAgreement: boolean; partyCount: number; amount: number;
-}
+export interface Receipt { person: string; gross: number; withholding: number; net: number; vat: number; total: number }
+
 /** Days are numbers like 20261227 */
 export interface TimeLimit {
   title: string; weeks: number; extendedWeeks: number; deadline: number; extendedDeadline: number;
@@ -21,8 +42,14 @@ export interface TimeLimit {
 }
 
 export interface Engine {
-  years: number[]; currentYear: number; disputeTypes: string[];
-  mediationFee(question: FeeQuestion): Fee | { error: string };
+  /** A new form with the answers the app starts with */
+  open(form: FormName): State;
+  /** A choice (its place in the list, 1 and 0 for yes and no), a number, or an amount (NaN: the field is empty) */
+  set(field: string, value: number): State;
+  /** A tap on Calculate: the fee, or marks at the missing answers */
+  calculate(): State;
+  /** A tap into a field hides the fee */
+  editingBegan(): State;
   /** A new day: the days that are left change */
   setToday(today: number): void;
   timeLimits(start: number): TimeLimit[];
@@ -85,13 +112,20 @@ export async function startEngine(file: string | BufferSource, today: number): P
 
   const read = (length: number) =>
     JSON.parse(new TextDecoder().decode(new Uint8Array(memory.buffer, swift.output_address(), length)));
+  const names = Object.keys(screens) as FormName[];
+  let fields: readonly string[] = [];
   swift.set_today(today);
-  const { years, current } = read(swift.tariff_years());
   return {
-    years, currentYear: current,
-    disputeTypes: read(swift.dispute_types()),
-    mediationFee: (q) => read(swift.mediation_fee(
-      q.year, q.disputeType, q.isMonetary ? 1 : 0, q.hasAgreement ? 1 : 0, q.partyCount, q.amount)),
+    open(form) {
+      fields = screens[form];
+      return read(swift.open_form(names.indexOf(form)));
+    },
+    set(field, value) {
+      if (!fields.includes(field)) throw new Error(`No field ${field}`);
+      return read(swift.set_answer(fields.indexOf(field), value));
+    },
+    calculate: () => read(swift.tap_calculate()),
+    editingBegan: () => read(swift.editing_began()),
     setToday: (day) => swift.set_today(day),
     timeLimits: (start) => read(swift.time_limits(start)),
   };

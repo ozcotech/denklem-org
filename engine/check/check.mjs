@@ -1,67 +1,83 @@
-// Asks the website's engine the questions of build/reference.jsonl (written by the app's own code) and compares every
-// number exactly and every amount and date as text. Any difference: exit code 1.
+// Asks the website's engine the questions of build/reference-tr.jsonl and -en.jsonl (answered by the app's own files on
+// the Mac) and compares every number exactly and every text letter by letter. Any difference: exit code 1.
+// Another folder with these two files can be given as argument.
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
-import { startEngine } from '../../src/components/phone/engine.ts';
-import { currency, rate, receiptNet, longDate, weekday } from '../../src/components/phone/format.ts';
+import { screens, startEngine } from '../../src/components/phone/engine.ts';
+import { currency, longDate, rate, receiptNet, translate, weekday } from '../../src/components/phone/format.ts';
 
-const here = new URL('.', import.meta.url);
-const lines = readFileSync(process.argv[2] ?? new URL('build/reference.jsonl', here), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
-const today = lines.find((line) => line.start).today;
-const engine = await startEngine(gunzipSync(readFileSync(new URL('../../src/assets/engine/denklem.bin', here))), today);
+const file = (path) => readFileSync(new URL(path, import.meta.url));
+const folder = process.argv[2] ? `file://${process.argv[2]}/` : new URL('build/', import.meta.url);
+const texts = JSON.parse(file('../../src/components/phone/texts.json'));
+const wasm = gunzipSync(file('../../src/assets/engine/denklem.bin'));
+const names = Object.keys(screens);
 
 let compared = 0, different = 0;
-const same = (what, ask, app, web) => {
-  compared++;
-  if (JSON.stringify(app) === JSON.stringify(web)) return;
-  if (++different <= 20) console.log('DIFFERENT', what, JSON.stringify(ask), 'app', JSON.stringify(app), 'web', JSON.stringify(web));
+const report = (what, line, app, web) => {
+  if (++different <= 20) console.log('DIFFERENT', what, JSON.stringify(line.steps ?? line.start ?? ''), 'app', JSON.stringify(app), 'web', JSON.stringify(web));
 };
 
-let fees = 0, days = 0;
-for (const line of lines) {
-  if (line.ask) {
-    fees++;
-    const [year, disputeType, monetary, agreed, partyCount, amount] = line.ask;
-    const web = engine.mediationFee({ year, disputeType, isMonetary: !!monetary, hasAgreement: !!agreed, partyCount, amount });
-    same('error', line.ask, !!line.error, 'error' in web);
-    if (line.error || 'error' in web) continue;
-    same('fee', line.ask, line.fee, web.fee);
-    same('bracketTotal', line.ask, line.bracketTotal ?? null, web.bracketTotal);
-    same('minimumFee', line.ask, line.minimumFee ?? null, web.minimumFee);
-    same('note', line.ask, line.note, web.minimumFeeNote !== null);
-    same('steps', line.ask, line.steps, web.steps.map((s) => [s.tierAmount, s.rate, s.fee, s.from]));
-    const shown = [web.fee, web.bracketTotal, web.minimumFee].filter((v) => v !== null)
-      .concat(web.steps.flatMap((s) => [s.tierAmount, s.fee, s.from]));
-    for (const language of ['tr', 'en']) {
-      same('texts', line.ask, line.texts[language], shown.map((v) => currency(v, language)));
-      same('rates', line.ask, line.rates[language], web.steps.map((s) => rate(s.rate, language)));
+for (const language of ['tr', 'en']) {
+  const lines = readFileSync(new URL(`reference-${language}.jsonl`, folder), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+  if (lines[0].language !== language) throw new Error(`Not the ${language} reference`);
+  const engine = await startEngine(wasm, lines[0].today);
+  const same = (what, line, app, web) => {
+    if (app !== null && web !== null && typeof app === 'object' && typeof web === 'object') {
+      const keys = Object.keys(app);
+      if (keys.join() !== Object.keys(web).join()) return report(`${what} (names)`, line, keys, Object.keys(web));
+      for (const key of keys) same(`${what}.${key}`, line, app[key], web[key]);
+      return;
     }
-    if (line.receipt) {
-      const r = web.receipt;
-      same('receipt', line.ask, line.receipt, [r.gross, r.withholding, r.net, r.vat, r.total]);
-      for (const language of ['tr', 'en']) {
-        same('receiptTexts', line.ask, line.receiptTexts[language],
-          [r.gross, r.withholding, receiptNet(r.gross, r.withholding), r.vat, r.total].map((v) => currency(v, language)));
+    compared++;
+    if (app !== (typeof web === 'string' ? translate(web, texts[language], language) : web)) report(what, line, app, web);
+  };
+
+  /** Texts the page writes itself */
+  const sameText = (what, app, web) => {
+    compared++;
+    if (app !== web) report(what, {}, app, web);
+  };
+
+  const count = Object.fromEntries([...names, 'steps', 'fees', 'days'].map((name) => [name, 0]));
+  for (const line of lines) {
+    if (line.steps) {
+      const name = names[line.screen];
+      count[name]++;
+      engine.open(name);
+      const states = line.steps.map((step) => {
+        count.steps++;
+        return step === 'tap' ? engine.calculate() : step === 'edit' ? engine.editingBegan()
+          : engine.set(screens[name][step[0]], step[1] ?? NaN);
+      });
+      same(name, line, line.states, line.states.length === 1 ? states.slice(-1) : states);
+      // The calculators of the app without its view models
+      if (line.fees) {
+        count.fees++;
+        const { result } = states.at(-1);
+        if (!result) report(`${name}: no fee`, line, line.fees, null);
+        else for (const [key, amount] of Object.entries(line.fees)) same(`${name} fees.${key}`, line, amount, result[key]);
       }
-    } else same('no receipt', line.ask, null, web.receipt);
-  } else {
-    days++;
-    const web = engine.timeLimits(line.start);
-    same('limits', line.start, line.limits.length, web.length);
-    line.limits.forEach((limit, i) => {
-      const w = web[i];
-      same('weeks', line.start, limit.weeks, [w.weeks, w.extendedWeeks]);
-      same('ends', line.start, limit.ends, [w.deadline, w.extendedDeadline]);
-      same('progress', line.start, limit.progress, [w.progress, w.extensionProgress]);
-      same('types', line.start, limit.types, w.types.map((t) => t.name));
-      const kind = /^(\w+)/.exec(limit.status)[1], left = Number(/\d+/.exec(limit.status)?.[0] ?? 0);
-      same('status', line.start, [kind === 'running', kind === 'ended', left], [w.status.isNormal, w.status.isEnded, w.status.days]);
-      for (const language of ['tr', 'en']) {
-        same('dates', line.start, limit.dates[language],
-          [w.deadline, w.extendedDeadline].flatMap((d) => [longDate(d, language), weekday(d, language)]));
-      }
-    });
+    } else if (line.start) {
+      count.days++;
+      same('limits', line, line.limits, engine.timeLimits(line.start).map((w) => ({
+        weeks: [w.weeks, w.extendedWeeks], ends: [w.deadline, w.extendedDeadline], progress: [w.progress, w.extensionProgress],
+        // TimeLimit.Status, as Swift writes it
+        status: w.status.isEnded ? 'ended' : w.status.days ? `${w.status.isNormal ? 'running' : 'extended'}(days: ${w.status.days})`
+          : w.daysPassed > w.weeks * 7 ? 'lastExtendedDay' : 'lastDay',
+        types: w.types.map((type) => type.name),
+        dates: [w.deadline, w.extendedDeadline].flatMap((day) => [longDate(day, language), weekday(day, language)]),
+      })));
+    } else if (line.amounts) {
+      count.amounts = line.amounts.length;
+      for (const [amount, text] of line.amounts) sameText('amount', text, currency(amount, language));
+    } else if (line.rates) {
+      for (const [value, text] of line.rates) sameText('rate', text, rate(value, language));
+    } else if (line.receipts) {
+      count.receipts = line.receipts.length;
+      for (const [gross, withholding, net] of line.receipts) sameText('net fee', net, currency(receiptNet(gross, withholding), language));
+    }
   }
+  console.log(language, JSON.stringify(count));
 }
-console.log(`${fees} fees and ${days} days, ${compared} comparisons, ${different} different`);
+console.log(`${compared} comparisons, ${different} different`);
 process.exit(different ? 1 : 0);

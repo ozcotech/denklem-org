@@ -9,9 +9,11 @@ const { strings } = JSON.parse(readFileSync(`${app}/Denklem/Localizable.xcstring
 const wanted = [
   'app.name', 'tab.home', 'tab.time', 'general.calculate', 'general.done',
   'dispute_category.', 'dispute_type.short.', 'dispute_type.not_selected', 'agreement_status.short.', 'calculation_type.',
-  'screen.title.', 'input.', 'result.', 'smm_result.', 'smm_calculation_type.vat_included_withholding_included',
-  'time_calculation.', 'error.calculation_failed', 'validation.invalid_amount', 'validation.invalid_party_count',
-  'validation.party_count.', 'validation.amount.', ...process.argv.slice(2),
+  'screen.title.', 'input.', 'result.', 'smm_result.', 'about.smm_receipt', 'smm_calculation_type.',
+  'time_calculation.', 'error.calculation_failed',
+  'validation.', 'rent_special.', 'consumer_dispute.', 'reinstatement.', 'serial_disputes.', 'smm_calculation.',
+  'attorney_fee.', 'court_type.', 'agreement_status.', 'calculation.type_header', 'general.warning', 'dispute_type.rent',
+  'dispute_type.consumer', ...process.argv.slice(2),
 ];
 const keys = Object.keys(strings)
   .filter((key) => wanted.some((w) => (w.endsWith('.') ? key.startsWith(w) : key === w)) && !key.endsWith('.description'))

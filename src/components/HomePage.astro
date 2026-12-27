@@ -2,6 +2,7 @@
 // Home page in both languages: the introduction and the working phone in the sky of the app, then what it calculates.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Phone from './phone/Phone.astro';
+import PaperPlane from './PaperPlane.astro';
 import { appStore } from './phone/views';
 import cloud1 from '../assets/app/cloud-1.webp';
 import cloud2 from '../assets/app/cloud-2.webp';
@@ -91,6 +92,7 @@ const clouds = [cloud1, cloud2, cloud3, cloud4, cloud2];
       <Phone language={language} />
     </div>
     <div class="grass" aria-hidden="true"></div>
+    <PaperPlane />
   </section>
 
   <section class="container calculations">
