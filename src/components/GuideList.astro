@@ -1,0 +1,29 @@
+---
+// The guide: a list of questions with their short answers
+import BaseLayout from '../layouts/BaseLayout.astro';
+import GuidePicture from './GuidePicture.astro';
+import { address, guides, guideText, type Language } from './guide';
+import '../styles/text-pages.css';
+
+interface Props { language: Language }
+const { language } = Astro.props;
+const text = guideText[language], list = await guides(language);
+---
+
+<BaseLayout title={`${text.title} - Denklem`} description={text.description} language={language}>
+  <div class="container text-page">
+    <h1>{text.title}</h1>
+    <p class="page-intro">{text.intro}</p>
+    <ul class="questions">
+      {list.map((guide) => (
+        <li>
+          <a href={address(guide)}>
+            <GuidePicture guide={guide} size={64} />
+            <h2>{guide.data.title}</h2>
+            <p>{guide.data.answer}</p>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</BaseLayout>

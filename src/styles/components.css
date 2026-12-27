@@ -87,16 +87,6 @@ html:not([data-theme='dark']) .only-dark, html[data-theme='dark'] .only-light { 
   aspect-ratio: 3/4;
 }
 
-/* Blog/announcement list cards */
-html[data-theme='light'] .card.bg-base-200 {
-  background: #ffffff !important;
-  box-shadow: var(--shadow-card-light) !important;
-}
-html[data-theme='dark'] .card.bg-base-200 {
-  background: #1a1e28 !important;
-  box-shadow: var(--shadow-card-dark) !important;
-}
-
 /* About page cards */
 html[data-theme='light'] .card.bg-base-100 {
   background: #ffffff !important;
@@ -105,17 +95,6 @@ html[data-theme='light'] .card.bg-base-100 {
 html[data-theme='dark'] .card.bg-base-100 {
   background: #1a1e28 !important;
   box-shadow: var(--shadow-card-dark) !important;
-}
-
-/* Privacy page card — no hover animation */
-html[data-theme='light'] .privacy-card {
-  box-shadow: var(--shadow-card-light) !important;
-}
-html[data-theme='dark'] .privacy-card {
-  box-shadow: 0 4px 6px rgba(255, 255, 255, 0.4) !important;
-}
-.privacy-card:hover {
-  transform: none !important;
 }
 
 

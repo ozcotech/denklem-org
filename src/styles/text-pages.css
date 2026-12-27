@@ -1,0 +1,92 @@
+/* ─── Guide, announcements and privacy ───────────────────────────────────────
+   No cards: the title of a part on the left, its text on the right, thin lines between them. */
+
+.text-page { padding-top: 3rem; padding-bottom: 4rem; }
+.text-page h1 { max-width: 48rem; font-size: clamp(2.1rem, 1.5rem + 2.4vw, 3.2rem); font-weight: 750; line-height: 1.08; letter-spacing: -0.03em; color: var(--navy); text-wrap: balance; }
+.page-intro { margin-top: 0.8rem; max-width: 42rem; font-size: 1.2rem; line-height: 1.5; color: var(--read); }
+.page-note { margin-top: 1rem; max-width: 42rem; font-size: 0.95rem; line-height: 1.5; color: var(--read); }
+.page-back { display: inline-block; margin-bottom: 0.6rem; font-weight: 600; color: var(--navy); text-decoration: underline; text-underline-offset: 0.25em; text-decoration-thickness: 1px; }
+.page-button { display: inline-block; margin-top: 1.5rem; padding: 0.85rem 1.6rem; border-radius: 1.7rem; background: var(--action); color: #fff; font-weight: 600; }
+.page-button:hover { background: var(--action-hover); }
+.text-page a:focus-visible { outline: 3px solid var(--action); outline-offset: 3px; border-radius: 6px; }
+.text-page .page-button:focus-visible { border-radius: 1.7rem; }
+.text-page { --line: color-mix(in srgb, var(--navy) 16%, transparent); }
+
+/* The day on the calendar sheet, as on the home page */
+.guide-picture { position: relative; display: block; width: 1em; height: 1em; }
+.guide-picture em { position: absolute; inset: 0.85em 0 auto; text-align: center; font: 800 0.39em/1.2 -apple-system, system-ui, sans-serif; color: #5b4038; }
+
+/* The list of questions */
+.questions { margin-top: 2.6rem; border-bottom: 1px solid var(--line); }
+.questions a { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 0.3rem 1.2rem; align-items: center; padding: 1.5rem 0; border-top: 1px solid var(--line); }
+.questions h2 { font-size: 1.25rem; font-weight: 650; line-height: 1.3; letter-spacing: -0.01em; color: var(--navy); text-wrap: balance; }
+.questions p { grid-column: 2; line-height: 1.5; color: var(--read); }
+.questions a:hover h2 { text-decoration: underline; text-underline-offset: 0.25em; text-decoration-thickness: 2px; }
+
+/* One question */
+.guide-page { display: grid; gap: 3.5rem; }
+.guide-page article { min-width: 0; }
+.reading { margin-top: 2.6rem; font-size: 1.08rem; line-height: 1.65; color: var(--read); }
+.reading > * { max-width: 42rem; }
+.reading > * + * { margin-top: 1.1rem; }
+.reading h2 { margin-top: 2.6rem; font-size: 1.5rem; font-weight: 700; line-height: 1.25; letter-spacing: -0.015em; color: var(--navy); }
+.reading strong { font-weight: 700; color: var(--navy); }
+.reading ul { padding-left: 1.2rem; list-style: disc; }
+.reading li + li { margin-top: 0.4rem; }
+.reading a, .policy a, .news-what a { font-weight: 600; color: var(--navy); text-decoration: underline; text-underline-offset: 0.25em; text-decoration-thickness: 1px; }
+.reading table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; line-height: 1.4; }
+.reading th { font-weight: 600; color: var(--navy); vertical-align: bottom; }
+.reading :is(th, td) { padding: 0.65rem 0.9rem 0.65rem 0; border-bottom: 1px solid var(--line); text-align: left; }
+.reading :is(th, td)[align='right'] { text-align: right; }
+.reading :is(th, td):last-child { padding-right: 0; }
+.reading td[align='right'] { white-space: nowrap; }
+.reading [align='right'] + :not([align]) { padding-left: 1.4rem; }
+.guide-page .page-note { margin-top: 3rem; padding-top: 1.2rem; border-top: 1px solid var(--line); }
+.guide-page aside h2 { font-size: 1.12rem; font-weight: 650; color: var(--navy); }
+.guide-page aside ul { margin-top: 0.7rem; }
+.guide-page aside a { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 0.9rem; align-items: center; padding: 0.7rem 0; line-height: 1.35; font-weight: 550; color: var(--navy); }
+.guide-page aside a:hover { text-decoration: underline; text-underline-offset: 0.25em; }
+
+/* Announcements along the trail of the paper plane */
+.news { position: relative; margin-top: 3.4rem; }
+.news li { position: relative; padding: 0 0 2.6rem 2.6rem; }
+.news li::before {
+  content: ''; position: absolute; left: 8px; top: 1.1rem; bottom: -0.2rem; width: 2px;
+  background: repeating-linear-gradient(color-mix(in srgb, var(--action) 55%, transparent) 0 7px, transparent 7px 15px);
+}
+.news li:last-child::before { display: none; }
+.news li::after { content: ''; position: absolute; left: 3px; top: 0.45rem; width: 12px; height: 12px; border-radius: 50%; background: var(--action); }
+.news li:first-child::after { display: none; }
+.news-plane { position: absolute; left: -11px; top: -0.35rem; transform: rotate(-90deg); filter: drop-shadow(0 1px 1.5px rgba(20, 45, 80, 0.55)); }
+.news-when { display: flex; flex-wrap: wrap; gap: 0 0.8rem; color: var(--read); line-height: 1.6; }
+.news-when span { font-weight: 600; color: var(--navy); }
+.news-what { margin-top: 0.2rem; max-width: 42rem; }
+.news-what h2 { font-size: 1.25rem; font-weight: 650; line-height: 1.3; letter-spacing: -0.01em; color: var(--navy); }
+.news-what p { margin-top: 0.35rem; line-height: 1.55; color: var(--read); }
+.news-what a { display: inline-block; margin-top: 0.5rem; }
+
+/* Privacy */
+.policy { margin-top: 2.4rem; }
+.policy section { padding: 1.5rem 0; border-top: 1px solid var(--line); }
+.policy h2 { font-size: 1.15rem; font-weight: 650; line-height: 1.35; color: var(--navy); }
+.policy p { margin-top: 0.4rem; max-width: 42rem; line-height: 1.6; color: var(--read); }
+
+@media (max-width: 480px) {
+  .reading table { font-size: 0.94rem; }
+  .reading :is(th, td) { padding-right: 0.5rem; }
+  .reading [align='right'] + :not([align]) { padding-left: 0.7rem; }
+}
+@media (min-width: 900px) {
+  .questions a { grid-template-columns: 64px minmax(0, 5fr) minmax(0, 6fr); gap: 1.8rem; }
+  .questions p { grid-column: auto; }
+  .guide-page { grid-template-columns: minmax(0, 42rem) minmax(0, 21rem); justify-content: space-between; align-items: start; }
+  .guide-page aside { position: sticky; top: 2rem; padding-top: 2.4rem; }
+  .news li { padding-left: 16.6rem; }
+  .news li::before { left: 13.5rem; }
+  .news li::after { left: calc(13.5rem - 5px); }
+  .news-plane { left: calc(13.5rem - 19px); }
+  .news-when { position: absolute; left: 0; top: 0.1rem; width: 12rem; flex-direction: column; }
+  .news-what { margin-top: 0; }
+  .policy section { display: grid; grid-template-columns: 16.6rem minmax(0, 42rem); }
+  .policy p { margin-top: 0; }
+}

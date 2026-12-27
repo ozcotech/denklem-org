@@ -55,3 +55,18 @@ A push to `master` publishes at once: only after a yes.
 
 After the app has the new tariff: `scripts/build-engine.sh`, `engine/check/build-reference.sh`, `node engine/check/check.mjs`
 ("0 different"), `npm run build`. Nothing is typed into the website.
+
+## Guide, announcements, privacy (December 27, 2026)
+
+The blog became the guide: one question per page, no dates in the list, no cards.
+
+| Page | Where | How to change it |
+|---|---|---|
+| Guide | `src/content/guide/tr`, `en` (same file names), `src/components/GuideList.astro`, `GuidePage.astro`, `guide.ts` | a new file in both folders is a new question; `form` names the form the button opens |
+| Announcements | `src/components/NewsPage.astro` | one more entry on top of the list; dates are those of the App Store |
+| Privacy | `src/components/PrivacyPage.astro` | both languages in one file |
+| Old addresses | `redirects` in `astro.config.mjs` | |
+
+- A link such as `/#tenancy` or `/#time` opens that form in the phone of the home page (`openAddress` in `phone.ts`).
+- Every amount in the guide was compared with the app's engine. With the 2027 tariff: new amounts and examples in
+  `src/content/guide/`, the year and the date in `src/components/guide.ts`, a page "What changed in 2027?", an announcement.

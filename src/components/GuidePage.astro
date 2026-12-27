@@ -1,0 +1,34 @@
+---
+// One question of the guide: the short answer, the phone for one's own amount, then the explanation
+import BaseLayout from '../layouts/BaseLayout.astro';
+import GuidePicture from './GuidePicture.astro';
+import { address, guides, guideText, type Guide } from './guide';
+import '../styles/text-pages.css';
+
+interface Props { guide: Guide }
+const { guide } = Astro.props;
+const { title, answer, action, form, lang } = guide.data;
+const text = guideText[lang], { Content } = await guide.render();
+const others = (await guides(lang)).filter((other) => other.id !== guide.id);
+---
+
+<BaseLayout title={`${title} - Denklem`} description={answer} language={lang}>
+  <div class="container text-page guide-page">
+    <article>
+      <a class="page-back" href={text.list}>{text.title}</a>
+      <h1>{title}</h1>
+      <p class="page-intro">{answer}</p>
+      <a class="page-button" href={`${text.home}#${form}`}>{action}</a>
+      <div class="reading"><Content /></div>
+      <p class="page-note">{text.note}</p>
+    </article>
+    <aside>
+      <h2>{text.others}</h2>
+      <ul>
+        {others.map((other) => (
+          <li><a href={address(other)}><GuidePicture guide={other} size={40} />{other.data.title}</a></li>
+        ))}
+      </ul>
+    </aside>
+  </div>
+</BaseLayout>

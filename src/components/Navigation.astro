@@ -9,7 +9,7 @@ const start = isEnglish ? '/en' : '';
 const links = [
   ...(showsHome ? [[start || '/', isEnglish ? 'Home' : 'Ana Sayfa']] : []),
   [`${start}/about`, isEnglish ? 'The app' : 'Uygulama'],
-  [`${start}/blog`, 'Blog'],
+  [`${start}/guide`, isEnglish ? 'Guide' : 'Rehber'],
   [`${start}/announcements`, isEnglish ? 'Announcements' : 'Duyurular'],
   [`${start}/privacy`, isEnglish ? 'Privacy' : 'Gizlilik'],
 ];

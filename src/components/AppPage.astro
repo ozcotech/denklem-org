@@ -44,7 +44,7 @@ const pictures = import.meta.glob<{ default: ImageMetadata }>('../assets/screens
 const picture = (name: string) => pictures[`../assets/screens/${name}-${language}.webp`].default;
 ---
 
-<BaseLayout title={text.title} description={text.description} language={language}>
+<BaseLayout title={`${text.title} - Denklem`} description={text.description} language={language}>
   <div class="container app-page">
     <h1>{text.title}</h1>
     <p class="app-intro">{text.intro}</p>
