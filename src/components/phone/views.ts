@@ -6,6 +6,8 @@ import { images } from './images';
 import texts from './texts.json';
 
 export const appStore = 'https://apps.apple.com/tr/app/denklem/id6746580824';
+/** The article of the tenancy fee, at the journal; the app contains it */
+const article = 'https://doi.org/10.21492/inuhfd.1432170';
 
 const page = {
   tr: {
@@ -211,6 +213,7 @@ export function views(language: Language) {
       <button class="ph-card ph-fee" data-do="details">
         <span aria-live="polite">${state.fees.map(([title, value]) =>
           `<span class="ph-one-fee"><span class="ph-label">${say(title)}</span>${big(value)}</span>`).join('')}</span>
+        ${state.feesNote ? `<span class="ph-fees-note">${say(state.feesNote)}</span>` : ''}
         <span class="ph-more">${t('result.details')}${svg('right', 16)}</span>
       </button>` : ''}
     ${name === 'smm' ? `<p class="ph-reminder">${t('smm_calculation.note')}</p>` : ''}`;
@@ -244,6 +247,15 @@ export function views(language: Language) {
     <div class="ph-card ph-details">${title ? `<h3>${title}</h3>` : ''}
       <dl>${rows.filter(([, value]) => value !== null).map(([label, value, isStrong]) => row(label, value!, isStrong)).join('')}</dl>
       ${notes.filter((text) => text !== null).map((text) => note(say(text!))).join('')}</div>`;
+  /** Two results: why (WhyTwoResultsCard), then a card for each one with its explanation, amounts and source */
+  const whyTwoResults = (text: string) => `
+    <div class="ph-card ph-details"><h3>${t('result.two_views.title')}</h3><p class="ph-explanation">${text}</p></div>`;
+  const resultCard = (title: string, text: string, rows: Row[], { notes = [], source = '', link = '' }:
+    { notes?: string[]; source?: string; link?: string } = {}) => `
+    <div class="ph-card ph-details"><h3>${title}</h3><p class="ph-explanation">${text}</p>
+      <dl>${rows.map(([label, value, isStrong]) => row(label, value!, isStrong)).join('')}</dl>
+      ${notes.map((text) => note(say(text))).join('')}
+      ${source ? `<p class="ph-source">${source}</p>` : ''}${link}</div>`;
   const feeCard = (title: string, value: number, below = '') =>
     `<div class="ph-card ph-hero-fee"><span>${title}</span>${big(value)}${below ? `<span>${below}</span>` : ''}</div>`;
   const warning = (title: string, messages: string[]) => `<div class="ph-warning"><h3>${svg('warning', 18)}${title}</h3>
@@ -289,26 +301,45 @@ export function views(language: Language) {
             result.isMinimumApplied ? '{rent_special.attorney_minimum_applied}' : null, result.courtFeeNote)
           + (result.warnings.length ? warning(t('rent_special.court_minimum_warnings_title'), result.warnings) : '') + legal(result.legal);
       }
-      return feeCard(t(result.hasBothTypes ? 'rent_special.total_mediation_fee' : 'result.mediation_fee'), result.fee)
-        + (result.hasBothTypes ? infoCard(null, [[t('rent_special.eviction_mediation_fee'), money(result.evictionFee)],
-          [t('rent_special.determination_mediation_fee'), money(result.determinationFee)]]) : '')
+      if (result.separateFee !== null) {
+        const fee = t('result.mediation_fee');
+        return whyTwoResults(t('rent_special.readings.note'))
+          + resultCard(t('rent_special.readings.total'), t('rent_special.readings.total_text'),
+            [[t('rent_special.eviction_base'), money(result.evictionBase)], [t('rent_special.determination_base'), money(result.determinationAmount)],
+              [t('rent_special.total_base'), money(result.totalBase)], [fee, money(result.fee), true]],
+            { notes: result.minimumFeeNote ? [result.minimumFeeNote] : [], source: t('rent_special.readings.total_source'),
+              link: `<a class="ph-document" href="${article}" target="_blank" rel="noopener">${svg('book', 18)}${t('rent_special.readings.read_article')}</a>` })
+          + resultCard(t('rent_special.readings.separate'), t('rent_special.readings.separate_text'),
+            [[t('rent_special.eviction_mediation_fee'), money(result.separateEviction)],
+              [t('rent_special.determination_mediation_fee'), money(result.separateDetermination)], [fee, money(result.separateFee), true]],
+            { notes: result.separateNotes, source: t('rent_special.readings.separate_source') })
+          + infoCard(t('result.calculation_info'), [[t('rent_special.eviction_amount_label'), money(result.evictionAmount)],
+            [t('rent_special.determination_amount_label'), money(result.determinationAmount)], year]) + legal(result.legal);
+      }
+      return feeCard(t('result.mediation_fee'), result.fee)
         + infoCard(t('result.calculation_info'), [[t('rent_special.eviction_original_amount'), money(result.evictionAmount)],
           [t('rent_special.eviction_calculation_base'), money(result.evictionBase)],
-          [t('rent_special.determination'), money(result.determinationAmount)], year], result.minimumFeeNote)
+          [t('rent_special.determination'), money(result.determinationAmount)],
+          [t('rent_special.total_base'), result.hasBothTypes ? money(result.totalBase) : null], year], result.minimumFeeNote)
         + legal(result.legal);
     },
 
     consumer: ({ result, ...state }) => {
-      const shares = (title: string, mediator: string, share: any) => infoCard(t(`consumer_dispute.result.${title}`), [
-        [t('consumer_dispute.payer.consumer'), lira(share.consumer)], [t('consumer_dispute.payer.seller'), lira(share.seller)],
-        [t('consumer_dispute.result.row.ministry'), lira(share.ministry)],
-        [t(`consumer_dispute.result.row.${mediator}`), lira(share.mediator), true]]);
-      const full = shares('first', 'mediator_full', result.full), partial = shares('second', 'mediator_partial', result.partial);
+      /** Payer: 0 the consumer, 1 equal shares, 2 the seller. The seller is left out when the consumer pays the whole fee. */
+      const { payer } = state, own = ['', 'equal_text', 'seller_text'][payer];
+      const shares = (title: string, mediator: string, share: any, text: string, source: string) =>
+        resultCard(t(`consumer_dispute.result.${title}`), t(`consumer_dispute.result.${own || text}`), [
+          [t('consumer_dispute.result.row.ministry'), lira(share.ministry)], [t('consumer_dispute.payer.consumer'), lira(share.consumer)],
+          ...(payer === 0 ? [] : [[t('consumer_dispute.payer.seller'), lira(share.seller)] as Row]),
+          [t(`consumer_dispute.result.row.${mediator}`), lira(share.mediator), true]],
+          { source: payer === 2 ? '' : t(`consumer_dispute.result.${source}`) });
+      const full = shares('first', 'mediator_full', result.full, 'full_text', 'full_source');
+      const partial = shares('second', 'mediator_partial', result.partial, 'partial_text', 'partial_source');
       return feeCard(t('result.mediation_fee'), result.fee)
+        + [whyTwoResults(t('consumer_dispute.result.views_note')) + full + partial, partial, full][payer]
         + infoCard(t('result.calculation_info'), [[t('result.tariff_year'), String(state.year)], [t('input.agreement_amount'), lira(result.amount)],
           [t('consumer_dispute.payer_label'), say(result.payer)],
-          [t('consumer_dispute.result.row.government_payment'), state.payer === 2 ? null : lira(result.governmentPayment)]])
-        + [`<p class="ph-card ph-legal">${t('consumer_dispute.result.disclaimer')}</p>${full}${partial}`, partial, full][state.payer]
+          [t('consumer_dispute.result.row.government_payment'), payer === 2 ? null : lira(result.governmentPayment)]])
         + method(result);
     },
 

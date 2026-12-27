@@ -24,6 +24,8 @@ export interface State {
   empty: string[];
   /** The fees below the button: title and amount */
   fees: [string, number][];
+  /** Below the fees: there are two views on the calculation */
+  feesNote?: string | null;
   /** For the details screen; null without a fee */
   result: any;
   /** The answers of this form */

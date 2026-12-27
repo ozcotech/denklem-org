@@ -38,6 +38,8 @@ The finished file is in git, so GitHub needs no Swift.
 3. Time: day of the assignment, one card per time limit.
 
 Not on the page: the share button and the letter of the Ministry in the details of the consumer dispute.
+Two results (tenancy with both claims, consumer who pays) are explained as in the app, `resultCard` in `views.ts`. The article
+of the tenancy fee is a link to the journal; the app contains the file.
 No Legislation and no Settings: language and dark mode follow the page.
 
 Wide screen: introduction left, phone right. Small screen: no frame, full width.
@@ -47,7 +49,8 @@ The phone is a neutral drawing, not a picture of an iPhone.
 
 1. Engine, check, phone with Mediation Fee and Time, home page: published 2026-12-27
 2. The other six forms, paper plane, new pictures on the App page, privacy text, new footer
-3. With the 2027 tariff: new engine, texts with a year, announcement
+3. Two results of the tenancy mediation fee, explained results of the consumer dispute (app of 2026-12-27)
+4. With the 2027 tariff: new engine, texts with a year, announcement
 
 A push to `master` publishes at once: only after a yes.
 

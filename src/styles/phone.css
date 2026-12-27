@@ -356,6 +356,7 @@ html[data-theme='dark'] .ph-menu { background: rgba(48, 51, 61, 0.96); }
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
 }
+.ph-fees-note { display: block; padding: 12px 0; border-bottom: 0.5px solid var(--ph-line); font-size: 13px; color: var(--ph-soft); }
 .phone .ph-more { display: flex; align-items: center; justify-content: space-between; height: 44px; }
 .ph-more .ph-icon { color: var(--ph-navy); }
 .phone .ph-reminder { padding: 8px 22px; border: 1px solid #ff9500; border-radius: 24px; background: rgba(255, 149, 0, 0.1); font-size: 13px; text-align: center; }
@@ -400,6 +401,12 @@ html[data-theme='dark'] .ph-sheet { background: #14161d; }
 .ph-row dd { font-size: 15px; font-weight: 500; text-align: end; }
 .phone .ph-note { display: flex; align-items: center; gap: 8px; padding-top: 10px; border-top: 0.5px solid var(--ph-line); font-size: 13px; color: var(--ph-orange); }
 .ph-note span { flex: none; display: grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; background: var(--ph-orange); color: var(--ph-bg); font: 800 12px/1 ui-serif, Georgia, serif; }
+/* Two results: explanation, source and link of a result */
+.phone .ph-explanation { font-size: 15px; line-height: 1.35; padding: 10px 0; border-top: 0.5px solid var(--ph-line); }
+.phone .ph-explanation:last-child { padding-bottom: 0; }
+.phone .ph-source { font-size: 13px; line-height: 1.35; padding-top: 10px; border-top: 0.5px solid var(--ph-line); color: var(--ph-soft); }
+.ph-note + .ph-source { margin-top: 10px; }
+.phone .ph-document { display: flex; align-items: center; gap: 8px; min-height: 44px; margin-bottom: -10px; font-size: 15px; font-weight: 500; color: var(--ph-navy); }
 
 /* The receipt: torn edges at the top and the bottom */
 .ph-receipt {

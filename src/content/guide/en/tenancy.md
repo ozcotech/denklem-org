@@ -25,7 +25,19 @@ The monthly rent goes up from 25,000 TL to 40,000 TL. The difference is 15,000 T
 
 ## Both claims in one case
 
-Denklem calculates each claim on its own and adds them up. With both examples in one case the fee would be 14,400 + 10,800 = **25,200 TL**.
+When an agreement covers both eviction and rent determination, there are two views on how the fee is calculated. If the results differ, Denklem shows both. The choice of outcome is at the mediator's discretion.
+
+- **Amounts added up:** Both claims arise from the same tenancy. The amounts are added first, then one fee is calculated. Source: Abdülhamit Yılmaz, [İnönü Üniversitesi Hukuk Fakültesi Dergisi 15(1), 2024, p. 112](https://doi.org/10.21492/inuhfd.1432170) (in Turkish)
+- **Each claim separately:** The two claims count as two disputes. The percentage brackets and the minimum fee apply to each one, then the fees are added. Basis: Tariff Art. 6/1
+
+Example: a yearly rent of 500,000 TL and a rent difference of 50,000 TL for one year.
+
+| | Calculation | Fee |
+|---|---|---|
+| Amounts added up | 6% of 250,000 + 50,000 = 300,000 TL | **18,000 TL** |
+| Each claim separately | 15,000 + 9,000 (minimum fee) | **24,000 TL** |
+
+With the two examples above in one case, both calculations give the same result: 6% of 420,000 TL and 14,400 + 10,800 are both **25,200 TL**.
 
 ## Minimum fee
 

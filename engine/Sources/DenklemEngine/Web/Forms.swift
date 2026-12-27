@@ -145,7 +145,7 @@ private struct TenancyForm: WebForm {
                                 ("determinationAmount", model.determinationAmountText.isEmpty)]),
                 "attorneyFee": model.isAttorneyFeeMode, "eviction": model.isEvictionSelected,
                 "determination": model.isDeterminationSelected,
-                "fees": fees(model.inlineFees),
+                "fees": fees(model.inlineFees), "feesNote": model.inlineFeesNote,
                 "result": model.attorneyCalculationResult.map(attorney) ?? model.mediationCalculationResult.map(mediation)]
     }
 
@@ -160,8 +160,11 @@ private struct TenancyForm: WebForm {
     }
 
     private func mediation(_ result: TenancyMediationFeeResult) -> Object {
-        ["fee": result.totalFee, "hasBothTypes": result.hasBothTypes,
-         "evictionFee": result.evictionFee, "determinationFee": result.determinationFee,
+        // The second result, only when it is another one than the first
+        let separate = result.differingSeparateFees
+        return ["fee": result.totalFee, "hasBothTypes": result.hasBothTypes, "totalBase": result.totalInputAmount,
+         "separateFee": separate?.total, "separateEviction": separate?.eviction, "separateDetermination": separate?.determination,
+         "separateNotes": (separate?.minimumFeeNotes ?? []).map { $0 as JSONValue },
          "evictionAmount": result.evictionOriginalAmount, "evictionBase": result.evictionInputAmount,
          "determinationAmount": result.determinationInputAmount, "minimumFeeNote": result.minimumFeeNote,
          "legal": result.legalReference]
@@ -193,6 +196,8 @@ private struct ConsumerForm: WebForm {
          "missing": names([("amount", model.isAmountMissing)]), "empty": names([("amount", model.amountText.isEmpty)]),
          "payer": PaymentResponsibility.allCases.firstIndex(of: model.paymentResponsibility),
          "fees": fees(model.calculationResult.map { [(LocalizationKeys.Result.mediationFee.localized, $0.totalFee)] } ?? []),
+         // The condition of ConsumerDisputeView
+         "feesNote": model.calculationResult?.hasTwoViews == true ? LocalizationKeys.Result.twoViewsShortNote.localized : nil,
          "result": model.calculationResult.map(result)]
     }
 

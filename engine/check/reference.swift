@@ -133,7 +133,9 @@ func mediationFee(_ year: TariffYear, _ type: DisputeType, amount: Double?, part
         pairs { eviction, determination in
             let result = TenancyCalculator.calculateMediationFee(tariffYear: year, evictionAmount: eviction, determinationAmount: determination)
             ask(1, steps(year.rawValue, 0, eviction, determination),
-                fees: ["fee": result.totalFee, "evictionFee": result.evictionFee, "determinationFee": result.determinationFee])
+                fees: ["fee": result.totalFee, "separateFee": result.differingSeparateFees?.total,
+                       "separateEviction": result.differingSeparateFees?.eviction,
+                       "separateDetermination": result.differingSeparateFees?.determination])
         }
     }
     for year in AttorneyFeeTariffYear.allCases {

@@ -25,7 +25,19 @@ Aylık kira 25.000 TL'den 40.000 TL'ye çıktı. Fark ayda 15.000 TL, bir yılda
 
 ## İki talep aynı dosyadaysa
 
-Denklem her talebi ayrı hesaplar ve toplar. Yukarıdaki iki örnek aynı dosyada olsaydı ücret 14.400 + 10.800 = **25.200 TL** olurdu.
+Tahliye ve kira tespitinde birlikte anlaşıldığında ücretin hesaplanması konusunda iki farklı görüş var. Sonuçlar farklıysa Denklem ikisini de gösterir. Sonuç seçimi arabulucunun takdirindedir.
+
+- **Tutarlar toplanarak:** İki talep aynı kira ilişkisinden doğar. Önce tutarlar toplanır, sonra tek ücret hesaplanır. Kaynak: Abdülhamit Yılmaz, [İnönü Üniversitesi Hukuk Fakültesi Dergisi 15(1), 2024, s. 112](https://doi.org/10.21492/inuhfd.1432170)
+- **Her talep için ayrı:** İki talep iki ayrı uyuşmazlık sayılır. Yüzde dilimleri ve asgari ücret her birine ayrı uygulanır, sonra ücretler toplanır. Dayanak: Tarife madde 6/1
+
+Örnek: Yıllık kira 500.000 TL, kira farkının bir yıllık tutarı 50.000 TL.
+
+| | Hesap | Ücret |
+|---|---|---|
+| Tutarlar toplanarak | 250.000 + 50.000 = 300.000 TL'nin %6'sı | **18.000 TL** |
+| Her talep için ayrı | 15.000 + 9.000 (asgari ücret) | **24.000 TL** |
+
+Yukarıdaki iki örnek aynı dosyada olsaydı iki hesap da aynı sonucu verirdi: 420.000 TL'nin %6'sı da 14.400 + 10.800 de **25.200 TL** eder.
 
 ## Asgari ücret
 
