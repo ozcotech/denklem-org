@@ -10,6 +10,9 @@ const { language } = Astro.props;
 
 interface Entry { date: string; version?: string; tr: [string, string]; en: [string, string]; link?: { href: string; tr: string; en: string } }
 const entries: Entry[] = [
+  { date: '2026-12-28', version: '2.6.6',
+    tr: ['Yeni tasarım', 'Bütün ekranlar yenilendi, sonuca daha az dokunuşla ulaşılıyor. Süre Hesaplama kendi sekmesine taşındı. Kirada tahliye ve kira tespiti birlikte seçildiğinde iki görüşe göre iki sonuç gösteriliyor.'],
+    en: ['New design', 'All screens have a new design, with fewer taps to the result. Time Calculation has its own tab. When eviction and rent determination are chosen together, the app shows two results, one for each view.'] },
   { date: '2026-12-27',
     tr: ['Hesaplama artık sitede de yapılıyor', 'Ana sayfadaki telefonda uygulamanın bütün hesaplamaları çalışıyor. iPhone’u olmayanlar da ücreti buradan hesaplayabilir.'],
     en: ['Calculate on the website too', 'Every calculation of the app works in the phone on the home page, so you can use it without an iPhone.'],
