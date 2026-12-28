@@ -130,6 +130,10 @@ html[data-theme='dark'] .phone {
   box-shadow: 0 0 0 0.5px var(--ph-edge), var(--ph-shadow);
 }
 .phone .ph-year { padding: 0 14px; }
+/* A new year: its list says which tariff applies */
+.ph-bar:has(.ph-year em) { grid-template-columns: 44px 1fr auto; column-gap: 8px; }
+.ph-bar .ph-year:has(em) { padding: 0 10px 0 9px; }
+.ph-year em { display: grid; place-items: center; width: 17px; height: 17px; margin-right: 2px; border-radius: 50%; background: var(--ph-orange); color: var(--ph-bg); font: 800 12px/1 ui-serif, Georgia, serif; }
 
 .ph-tabs {
   position: absolute;
@@ -227,6 +231,8 @@ html[data-theme='dark'] .ph-photo::after { background: linear-gradient(rgba(0, 0
   .ph-bar h2, .phone .ph-segments button { font-size: clamp(14px, 4.2vw, 17px); }
   .phone .ph-year { padding: 0 10px 0 12px; }
 }
+@media (max-width: 379px) { .ph-bar:has(.ph-year em) h2 { font-size: 3.75vw; } }
+@media (max-width: 359px) { .ph-year em ~ .ph-icon { display: none; } }
 .ph-tile small { display: block; margin-top: 3px; font-size: 12px; font-weight: 400; line-height: 1.15; color: var(--ph-soft); }
 
 /* ── Main button ─────────────────────────────────────────────────────────── */
@@ -319,6 +325,8 @@ html[data-theme='dark'] .ph-menu { background: rgba(48, 51, 61, 0.96); }
 @keyframes ph-menu { from { opacity: 0; transform: scale(0.7); } }
 .ph-menu-court { width: 300px; }
 .ph-menu-year { top: calc(var(--ph-top, 6px) + 54px); right: 16px; width: 150px; }
+.ph-menu-noted { width: 262px; }
+.phone .ph-menu .ph-note { padding: 8px 12px 10px; border-top: 0; }
 .phone .ph-menu button { position: relative; display: flex; align-items: center; width: 100%; min-height: 42px; padding: 8px 12px 8px 40px; border-radius: 20px; }
 .phone .ph-menu button:focus-visible { outline-offset: -2px; }
 .ph-menu .ph-icon { position: absolute; left: 13px; }

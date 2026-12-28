@@ -137,8 +137,10 @@ export function views(language: Language) {
   };
 
   interface Choice { value: number; title: string; subtitle?: string }
-  const menu = (field: string, choices: Choice[], chosen: number | null) => `
-    <ul class="ph-menu ph-menu-${field}" role="menu">
+  /** `text`: a note above the choices */
+  const menu = (field: string, choices: Choice[], chosen: number | null, text = '') => `
+    <ul class="ph-menu ph-menu-${field} ${text ? 'ph-menu-noted' : ''}" role="menu">
+      ${text ? `<li role="none">${note(text)}</li>` : ''}
       ${choices.map(({ value, title, subtitle }) => `<li role="none"><button role="menuitemradio" aria-checked="${value === chosen}"
         data-do="choose" data-field="${field}" data-value="${value}">${value === chosen ? svg('check', 18) : ''}
         <span>${title}${subtitle ? `<small>${subtitle}</small>` : ''}</span></button></li>`).join('')}
@@ -169,11 +171,11 @@ export function views(language: Language) {
 
   const questions: Record<FormName, (form: Form) => string> = {
     mediation: (form) => {
-      const { monetary, agreement, type, types } = form.state;
+      const { monetary, agreement, type, types, asksType, partiesLabel } = form.state;
       return subjectRow(form) + agreementRow(form)
-        + menuRow(form, 'type', t('screen.title.dispute_type'), type === null ? null : say(types[type]),
-          types.map((name: string, value: number) => ({ value, title: say(name) })))
-        + (!agreement ? count(form, 'parties', t('input.party_count'), 'party')
+        + (asksType ? menuRow(form, 'type', t('screen.title.dispute_type'), type === null ? null : say(types[type]),
+          types.map((name: string, value: number) => ({ value, title: say(name) }))) : '')
+        + (!agreement ? count(form, 'parties', say(partiesLabel), 'party')
           : monetary ? amount(form, 'amount', t('input.agreement_amount')) : '');
     },
     tenancy: (form) => yesNo(form, 'attorneyFee', t('rent_special.selection_screen_title'),
@@ -185,9 +187,9 @@ export function views(language: Language) {
     reinstatement: (form) => agreementRow(form) + (form.state.agreement
       ? amount(form, 'compensation', t('reinstatement.non_reinstatement_compensation'))
         + amount(form, 'idleWage', t('reinstatement.idle_period_wage')) + amount(form, 'otherRights', t('reinstatement.other_rights_total'))
-      : count(form, 'parties', t('reinstatement.party_count'), 'party')),
-    serial: (form) => yesNo(form, 'commercial', t('serial_disputes.dispute_type_label'),
-      t('serial_disputes.commercial_short'), t('serial_disputes.non_commercial_short'))
+      : count(form, 'parties', say(form.state.partiesLabel), 'party')),
+    serial: (form) => (form.state.asksType ? yesNo(form, 'commercial', t('serial_disputes.dispute_type_label'),
+      t('serial_disputes.commercial_short'), t('serial_disputes.non_commercial_short')) : '')
       + count(form, 'files', t('serial_disputes.file_count_label'), 'file'),
     smm: (form) => `<div class="ph-pair">${[['vat', 'smm_result.vat'], ['withholding', 'smm_result.withholding']]
       .map(([field, label]) => yesNo(form, field, t(label), t('smm_calculation.included'), t('smm_calculation.excluded'))).join('')}</div>`
@@ -219,11 +221,11 @@ export function views(language: Language) {
     ${name === 'smm' ? `<p class="ph-reminder">${t('smm_calculation.note')}</p>` : ''}`;
 
   const form = (form: Form) => {
-    const { title, years, year } = form.state, isOpen = form.openMenu === 'year';
+    const { title, years, year, yearNote } = form.state, isOpen = form.openMenu === 'year';
     return `
     ${bar(say(title), years.length ? `<button class="ph-round ph-year" data-do="menu" data-value="year"
-      aria-label="${p.year}: ${year}" aria-expanded="${isOpen}">${year}${svg('down', 16)}</button>` : '')}
-    ${isOpen ? menu('year', years.map((value) => ({ value, title: String(value) })), year) : ''}
+      aria-label="${p.year}: ${year}" aria-expanded="${isOpen}">${yearNote ? '<em aria-hidden="true">i</em>' : ''}${year}${svg('down', 16)}</button>` : '')}
+    ${isOpen ? menu('year', [...years].sort((a, b) => b - a).map((value) => ({ value, title: String(value) })), year, yearNote ? say(yearNote) : '') : ''}
     <div class="ph-scroll">
       <div class="ph-card ph-form">${questions[form.name](form)}</div>
       <div class="ph-outcome">${outcome(form)}</div>
@@ -246,7 +248,7 @@ export function views(language: Language) {
   const infoCard = (title: string | null, rows: Row[], ...notes: (string | null)[]) => `
     <div class="ph-card ph-details">${title ? `<h3>${title}</h3>` : ''}
       <dl>${rows.filter(([, value]) => value !== null).map(([label, value, isStrong]) => row(label, value!, isStrong)).join('')}</dl>
-      ${notes.filter((text) => text !== null).map((text) => note(say(text!))).join('')}</div>`;
+      ${notes.filter((text) => text).map((text) => note(say(text!))).join('')}</div>`;
   /** Two results: why (WhyTwoResultsCard), then a card for each one with its explanation, amounts and source */
   const whyTwoResults = (text: string) => `
     <div class="ph-card ph-details"><h3>${t('result.two_views.title')}</h3><p class="ph-explanation">${text}</p></div>`;
@@ -277,17 +279,28 @@ export function views(language: Language) {
       ${row(t('smm_result.net_fee'), lira(receiptNet(r.gross, r.withholding)))}${row(t('smm_result.vat'), lira(r.vat))}
     </dl><dl class="ph-total">${row(t('smm_result.total_collected'), lira(r.total))}</dl>`;
 
+  /** The number of parties and what the additional ones add to the fee */
+  const partyRows = (result: { partyRows: [string, string][] }) =>
+    result.partyRows.map(([label, value]): Row => [say(label), say(value)]);
+
+  /** What reaches the account when the Ministry pays: it withholds the stamp duty (MinistryPayment) */
+  const ministryPayment = ({ paid, stampDutyRate, stampDuty, transferred }: Record<string, number>) =>
+    infoCard(t('ministry_payment.title'), [[t('smm_result.total_collected'), lira(paid)],
+      [t(`ministry_payment.stamp_duty_format|${rate(stampDutyRate * 10, language)}`), lira(stampDuty)],
+      [t('ministry_payment.transferred'), lira(transferred), true]]);
+
   const detailCards: Record<FormName, (state: State) => string> = {
     mediation: ({ result, ...state }) => feeCard(t('result.mediation_fee'), result.fee)
       + infoCard(t('result.calculation_info'), [
         [t('result.dispute_subject'), state.monetary ? null : t('result.dispute_subject_non_monetary')],
         [t('result.agreement_status'), t(`agreement_status.short.${state.agreement ? 'agreed' : 'not_agreed'}`)],
-        [t('result.dispute_type'), say(state.types[state.type])], [t('result.tariff_year'), String(state.year)],
-        [t('result.party_count'), state.agreement ? null : state.parties], [t('input.agreement_amount'), money(result.amount)],
+        [t('result.dispute_type'), state.asksType ? say(state.types[state.type]) : null], [t('result.tariff_year'), String(state.year)],
+        ...(state.agreement ? [] : partyRows(result)), [t('input.agreement_amount'), money(result.amount)],
       ], result.noAgreementNote)
       + (state.agreement ? method(result) : '')
       + (result.receipt ? `<div class="ph-receipt"><h3>${t('result.calculation_result')}</h3>
-        <p>${t('smm_calculation_type.vat_included_withholding_included')}</p>${receiptLines(result.receipt)}</div>` : ''),
+        <p>${t('smm_calculation_type.vat_included_withholding_included')}</p>${receiptLines(result.receipt)}</div>` : '')
+      + (result.ministryPayment ? ministryPayment(result.ministryPayment) : ''),
 
     tenancy: ({ result, ...state }) => {
       const year: Row = [t('result.tariff_year'), String(state.year)];
@@ -312,7 +325,7 @@ export function views(language: Language) {
           + resultCard(t('rent_special.readings.separate'), t('rent_special.readings.separate_text'),
             [[t('rent_special.eviction_mediation_fee'), money(result.separateEviction)],
               [t('rent_special.determination_mediation_fee'), money(result.separateDetermination)], [fee, money(result.separateFee), true]],
-            { notes: result.separateNotes, source: t('rent_special.readings.separate_source') })
+            { notes: result.separateNotes, source: say(result.separateSource) })
           + infoCard(t('result.calculation_info'), [[t('rent_special.eviction_amount_label'), money(result.evictionAmount)],
             [t('rent_special.determination_amount_label'), money(result.determinationAmount)], year]) + legal(result.legal);
       }
@@ -327,8 +340,10 @@ export function views(language: Language) {
     consumer: ({ result, ...state }) => {
       /** Payer: 0 the consumer, 1 equal shares, 2 the seller. The seller is left out when the consumer pays the whole fee. */
       const { payer } = state, own = ['', 'equal_text', 'seller_text'][payer];
+      /** 2027: the Ministry pays half of the fee of two hours */
+      const half = result.ministryPaysHalf ? '_half' : '';
       const shares = (title: string, mediator: string, share: any, text: string, source: string) =>
-        resultCard(t(`consumer_dispute.result.${title}`), t(`consumer_dispute.result.${own || text}`), [
+        resultCard(t(`consumer_dispute.result.${title}`), t(`consumer_dispute.result.${own || text}${half}`), [
           [t('consumer_dispute.result.row.ministry'), lira(share.ministry)], [t('consumer_dispute.payer.consumer'), lira(share.consumer)],
           ...(payer === 0 ? [] : [[t('consumer_dispute.payer.seller'), lira(share.seller)] as Row]),
           [t(`consumer_dispute.result.row.${mediator}`), lira(share.mediator), true]],
@@ -339,7 +354,8 @@ export function views(language: Language) {
         + [whyTwoResults(t('consumer_dispute.result.views_note')) + full + partial, partial, full][payer]
         + infoCard(t('result.calculation_info'), [[t('result.tariff_year'), String(state.year)], [t('input.agreement_amount'), lira(result.amount)],
           [t('consumer_dispute.payer_label'), say(result.payer)],
-          [t('consumer_dispute.result.row.government_payment'), payer === 2 ? null : lira(result.governmentPayment)]])
+          [t('consumer_dispute.result.row.government_payment'), payer === 2 ? null : lira(result.governmentPayment)]],
+          half && '{consumer_dispute.result.ministry_method_note}')
         + method(result);
     },
 
@@ -349,11 +365,11 @@ export function views(language: Language) {
         [t('reinstatement.other_rights'), money(result.otherRights)], [t('reinstatement.total_amount'), money(result.totalAmount), true],
         [t('result.tariff_year'), String(state.year)]], result.minimumFeeNote)
         : infoCard(t('result.calculation_info'), [[`${t('result.mediation_fee')} (x2)`, money(result.fixedFee)],
-          [t('reinstatement.party_count'), String(result.partyCount)], [t('result.tariff_year'), String(state.year)]], result.noAgreementNote)
+          ...partyRows(result), [t('result.tariff_year'), String(state.year)]], result.noAgreementNote)
           + warning(t('general.warning'), ['{reinstatement.no_agreement_warning}'])) + legal(result.legal),
 
-    serial: ({ result, ...state }) => feeCard(t('result.mediation_fee'), result.fee, say(result.type))
-      + infoCard(t('result.calculation_info'), [[t('serial_disputes.dispute_type_label'), say(result.type)],
+    serial: ({ result, ...state }) => feeCard(t('result.mediation_fee'), result.fee, result.showsType ? say(result.type) : '')
+      + infoCard(t('result.calculation_info'), [[t('serial_disputes.dispute_type_label'), result.showsType ? say(result.type) : null],
         [t('serial_disputes.file_count_label'), String(result.files)], [t('serial_disputes.fee_per_file'), lira(result.feePerFile)],
         [t('serial_disputes.tariff_year_label'), String(state.year)]]) + legal(result.legal),
 

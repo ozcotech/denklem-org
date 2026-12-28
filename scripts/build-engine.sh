@@ -19,7 +19,7 @@ files=(
   $SOURCES/Models/Calculation/*.swift
   $SOURCES/Models/Domain/*.swift
   $SOURCES/Models/Data/*.swift~*Content*.swift~*/AboutData.swift
-  $SOURCES/Localization/{LocalizationKeys,MinimumFeeNote,NoAgreementFeeNote,DisputeType+ShortName,CourtType+ShortName}.swift
+  $SOURCES/Localization/{LocalizationKeys,MinimumFeeNote,NoAgreementFeeNote,PartyCountRows,DisputeType+ShortName,CourtType+ShortName}.swift
   $SOURCES/Views/Screens/{MediationFee,TenancySpecial,ConsumerDispute,Reinstatement,SerialDisputes,SMMCalculation}/*ViewModel.swift
   $SOURCES/Views/Screens/{AttorneyFee,TimeCalculation}/*ViewModel.swift
   $SOURCES/Views/Screens/TimeCalculation/TimeLimit.swift

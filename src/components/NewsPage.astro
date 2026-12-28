@@ -10,6 +10,11 @@ const { language } = Astro.props;
 
 interface Entry { date: string; version?: string; tr: [string, string]; en: [string, string]; link?: { href: string; tr: string; en: string } }
 const entries: Entry[] = [
+  // When 2.7.0 is on the App Store: its date, version: '2.7.0', and the text without the waiting
+  { date: '2026-12-29',
+    tr: ['2027 arabuluculuk tarifesi', '2027 ücretini bu sitede şimdiden hesaplayabilirsiniz. Yeni tarifede ücret bütün uyuşmazlık türlerinde aynı, bu yüzden tür sorulmuyor. Anlaşma olmadığında damga vergisi ve hesaba yatan tutar da gösteriliyor. Uygulamanın 2027 tarifesini içeren 2.7.0 sürümü App Store onayını bekliyor. Yayınlandığında uygulamanızı güncelleyin.'],
+    en: ['2027 mediation tariff', 'You can already calculate the 2027 fee on this site. The new fee is the same for all dispute types, so the type is no longer asked. Without an agreement, the stamp duty and the amount paid into the account are shown too. Version 2.7.0 of the app, with the 2027 tariff, is waiting for approval by the App Store. Please update the app once it is out.'],
+    link: { href: '/guide/changes-2027/', tr: '2027’de neler değişti?', en: 'What changed in 2027?' } },
   { date: '2026-12-28', version: '2.6.6',
     tr: ['Yeni tasarım', 'Bütün ekranlar yenilendi, sonuca daha az dokunuşla ulaşılıyor. Süre Hesaplama kendi sekmesine taşındı. Kirada tahliye ve kira tespiti birlikte seçildiğinde iki görüşe göre iki sonuç gösteriliyor.'],
     en: ['New design', 'All screens have a new design, with fewer taps to the result. Time Calculation has its own tab. When eviction and rent determination are chosen together, the app shows two results, one for each view.'] },
@@ -61,7 +66,7 @@ const text = {
   en: { title: 'Announcements', description: 'What is new in the Denklem app, the newest first.', intro: 'What is new in the app and on this site.', get: 'Update on the App Store', version: 'Version' },
 }[language];
 const day = (date: string) => new Date(`${date}T12:00:00Z`).toLocaleDateString(language === 'tr' ? 'tr-TR' : 'en-US', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-const address = (href: string) => (href === '/' && language === 'en' ? '/en/' : href);
+const address = (href: string) => (href.startsWith('/') && language === 'en' ? `/en${href}` : href);
 ---
 
 <BaseLayout title={`${text.title} - Denklem`} description={text.description} language={language}>

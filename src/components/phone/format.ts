@@ -32,9 +32,9 @@ export function translate(text: string, texts: Record<string, string>, language:
   return result;
 }
 
-/** 0.015 → "1,5" */
+/** 0.0275 → "2,75" */
 export const rate = (value: number, language: Language) =>
-  new Intl.NumberFormat(locales[language], { maximumFractionDigits: 1, roundingMode: 'halfEven' } as Intl.NumberFormatOptions)
+  new Intl.NumberFormat(locales[language], { maximumFractionDigits: 2, roundingMode: 'halfEven' } as Intl.NumberFormatOptions)
     .format(value * 100);
 
 /** Whole kurus as shown on the screen, for the net fee of the receipt (SMMPersonResult.receiptNetFee) */

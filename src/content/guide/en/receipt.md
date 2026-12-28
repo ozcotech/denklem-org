@@ -30,7 +30,7 @@ The legal person does not pay it to you but to the tax office in your name. That
 
 ## When the Ministry pays
 
-In mandatory mediation without an agreement, the Ministry of Justice pays the fee for two hours. This amount of the tariff includes VAT and withholding tax. In a commercial case with two parties, 6,000 TL is divided like this:
+In mandatory mediation without an agreement, the Ministry of Justice pays the fee for two hours. This amount of the tariff includes VAT and withholding tax. In 2027, the 6,000 TL of a case with two parties are divided like this:
 
 | Line of the receipt | Amount |
 |---|---:|
@@ -39,5 +39,13 @@ In mandatory mediation without an agreement, the Ministry of Justice pays the fe
 | Net fee | 4,000 TL |
 | VAT (20%) | 1,000 TL |
 | **Total collected** | **5,000 TL** |
+
+When the Ministry pays, it withholds a stamp duty of 9.48 per thousand (Law No. 488, table (1), IV/1-a). It is not part of the receipt:
+
+| Payment | Amount |
+|---|---:|
+| Total collected | 5,000.00 TL |
+| Stamp duty (9.48 per thousand) | 47.40 TL |
+| **Paid into the account** | **4,952.60 TL** |
 
 If you are not sure whether the payer has to withhold tax, ask your accountant.

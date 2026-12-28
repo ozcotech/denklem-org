@@ -299,7 +299,8 @@ MainActor.assumeIsolated {
     walk()
     askTimeLimits()
     write(["amounts": shown.sorted().map { [$0, LocalizationHelper.formatCurrency($0)] as [JSONValue] as JSONValue }])
-    write(["rates": [0.01, 0.015, 0.02, 0.025, 0.03, 0.035, 0.04, 0.05, 0.06, 0.08, 0.1, 0.12, 0.16]
+    write(["rates": [0.01, 0.015, 0.02, 0.025, 0.03, 0.035, 0.04, 0.05, 0.06, 0.08, 0.1, 0.12, 0.16,
+                      0.0175, 0.0275, 0.045, 0.055, 0.065, 0.07, TariffConstants.stampDutyRate * 10]
         .map { [$0, LocalizationHelper.formatRate($0)] as [JSONValue] as JSONValue }])
     write(["receipts": receipts])
 }

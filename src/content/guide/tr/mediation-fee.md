@@ -10,42 +10,46 @@ lang: tr
 
 Anlaşılan tutarın tamamına tek bir oran uygulanmaz. Tarife tutarı dilimlere böler, tutar büyüdükçe oran düşer.
 
-## Örnek: 2.500.000 TL'ye anlaşılan ticari uyuşmazlık
+## Örnek: 2.500.000 TL'ye anlaşma
 
 | Dilim | Oran | Ücret |
 |---|---:|---:|
-| İlk 600.000 TL | %6 | 36.000 TL |
-| Sonraki 960.000 TL | %5 | 48.000 TL |
-| Kalan 940.000 TL | %4 | 37.600 TL |
-| **Arabuluculuk ücreti** | | **121.600 TL** |
+| İlk 800.000 TL | %7 | 56.000 TL |
+| Sonraki 800.000 TL | %6,5 | 52.000 TL |
+| Kalan 900.000 TL | %5,5 | 49.500 TL |
+| **Arabuluculuk ücreti** | | **157.500 TL** |
 
-## 2026 tarifesinin dilimleri
+## 2027 tarifesinin dilimleri
 
 | Dilim | Oran |
 |---|---:|
-| İlk 600.000 TL | %6 |
-| Sonraki 960.000 TL | %5 |
-| Sonraki 1.560.000 TL | %4 |
-| Sonraki 3.120.000 TL | %3 |
-| Sonraki 9.360.000 TL | %2 |
-| Sonraki 12.480.000 TL | %1,5 |
-| Sonraki 24.960.000 TL | %1 |
-| 53.040.000 TL'nin üstü | %0,5 |
+| İlk 800.000 TL | %7 |
+| Sonraki 800.000 TL | %6,5 |
+| Sonraki 1.600.000 TL | %5,5 |
+| Sonraki 1.600.000 TL | %4,5 |
+| Sonraki 2.400.000 TL | %3,5 |
+| Sonraki 3.200.000 TL | %3 |
+| Sonraki 4.000.000 TL | %2,75 |
+| Sonraki 4.800.000 TL | %2,5 |
+| Sonraki 5.600.000 TL | %1,75 |
+| 24.800.000 TL'nin üstü | %1 |
 
-Bu oranlar tek arabulucu içindir. Birden fazla arabulucu görev yaparsa tarifedeki daha yüksek oranlar uygulanır ve ücret aralarında eşit bölünür (Tarife madde 3/3).
+Bu oranlar tek arabulucu içindir. Birden fazla arabulucu görev yaparsa ücretin yüzde elli fazlası aralarında eşit bölünür (Tarife madde 3/3).
 
 ## Asgari ücret
 
-Anlaşma varsa ücret şu tutarların altına inemez:
+Anlaşma varsa ücret **12.000 TL**'den az olamaz (Tarife madde 6/1). Bu alt sınır bütün uyuşmazlık türlerinde aynıdır.
 
-- Ticari uyuşmazlıklarda ve ortaklığın giderilmesinde **13.000 TL** (Tarife madde 7/6)
-- Diğer uyuşmazlıklarda **9.000 TL** (Tarife madde 7/7)
+Örneğin 100.000 TL'ye anlaşıldı. Oranla hesaplanan ücret 7.000 TL olur, ama asgari ücret uygulanır ve ücret 12.000 TL'ye çıkar.
 
-Örneğin bir tüketici uyuşmazlığında 100.000 TL'ye anlaşıldı. Oranla hesaplanan ücret 6.000 TL olur, ama asgari ücret uygulanır ve ücret 9.000 TL'ye çıkar.
+İki özel durum var:
+
+- **Anlaşılan tutar 12.000 TL'den azsa** ücret 9.000 TL'dir (Tarife madde 6/3).
+- **Seri uyuşmazlıkta** ücret dosya başına en az 9.000 TL'dir (Tarife madde 6/2).
 
 ## Hangi yılın tarifesi uygulanır?
 
-Arabuluculuğun başladığı değil, **sona erdiği** tarihteki tarife uygulanır (Tarife madde 10). Aralıkta başlayıp ocakta biten bir dosyada yeni yılın tarifesi geçerlidir.
+Arabuluculuğun başladığı değil, **sona erdiği** tarihteki tarife uygulanır (Tarife madde 7/1). Aralıkta başlayıp ocakta biten bir dosyada yeni yılın tarifesi geçerlidir. 2026'da biten bir dosya için Denklem'in sağ üst köşesinden 2026'yı seçin.
 
 ## Ücreti kim öder?
 

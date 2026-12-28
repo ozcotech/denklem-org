@@ -9,5 +9,6 @@ const { guide, size } = Astro.props;
 <span class="guide-picture" style={`font-size: ${size}px`} aria-hidden="true">
   <img src={picture(guide)} width={size} height={size} alt="" />
   {guide.data.form === 'time' && <em class="day-today"></em>}
+  {guide.data.sheet && <em>{guide.data.sheet}</em>}
 </span>
 {guide.data.form === 'time' && <script is:inline>document.querySelectorAll('.day-today').forEach((day) => { day.textContent = new Date().getDate(); });</script>}

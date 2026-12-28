@@ -30,7 +30,7 @@ Tüzel kişi stopajı size ödemez, sizin adınıza vergi dairesine yatırır. B
 
 ## Ücreti Bakanlık ödüyorsa
 
-Dava şartı arabuluculukta anlaşma olmazsa iki saatlik ücreti Adalet Bakanlığı öder. Tarifedeki bu tutara KDV ve stopaj dahildir. İki taraflı ticari bir dosyada 6.000 TL şöyle dağılır:
+Dava şartı arabuluculukta anlaşma olmazsa iki saatlik ücreti Adalet Bakanlığı öder. Tarifedeki bu tutara KDV ve stopaj dahildir. 2027'de iki taraflı bir dosyada 6.000 TL şöyle dağılır:
 
 | Makbuz satırı | Tutar |
 |---|---:|
@@ -39,5 +39,13 @@ Dava şartı arabuluculukta anlaşma olmazsa iki saatlik ücreti Adalet Bakanlı
 | Net ücret | 4.000 TL |
 | KDV (%20) | 1.000 TL |
 | **Tahsil edilecek tutar** | **5.000 TL** |
+
+Bakanlık bu tutarı öderken binde 9,48 damga vergisi keser (488 sayılı Kanun, (1) sayılı tablo, IV/1-a). Damga vergisi makbuzda yer almaz:
+
+| Ödeme | Tutar |
+|---|---:|
+| Tahsil edilecek tutar | 5.000,00 TL |
+| Damga vergisi (binde 9,48) | 47,40 TL |
+| **Hesaba yatan** | **4.952,60 TL** |
 
 Ödeyenin stopaj kesip kesmeyeceğinden emin değilseniz mali müşavirinize sorun.

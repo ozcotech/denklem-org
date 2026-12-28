@@ -23,7 +23,7 @@ html[data-theme='dark'] .sky { background: linear-gradient(#0a0c18, #11152a 55%,
 html[data-theme='dark'] .cloud { filter: brightness(0.62) sepia(0.2) hue-rotate(180deg); opacity: 0.22; }
 
 .moon, .stars { display: none; }
-/* In the free space beside the button, on wide screens beside the headline */
+/* In the free space beside the button */
 html[data-theme='dark'] .moon {
   display: block; position: absolute; right: 0.6rem; bottom: 5.9rem; width: 46px; height: 46px; border-radius: 50%;
   box-shadow: inset 8px -5px 0 -1px #fffaeb; transform: rotate(8deg);
@@ -45,9 +45,9 @@ html[data-theme='dark'] .moon {
 }
 
 .opening { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 2.5rem; padding-top: 2rem; padding-bottom: 5.5rem; }
-.opening-text { position: relative; max-width: 35rem; }
+.opening-text { position: relative; max-width: 38.5rem; }
 .opening h1 { font-size: clamp(2.3rem, 1.5rem + 3.2vw, 3.9rem); line-height: 1.04; letter-spacing: -0.035em; font-weight: 750; color: var(--navy); text-wrap: balance; }
-.opening-intro { margin-top: 1.4rem; font-size: 1.2rem; line-height: 1.5; color: var(--read); }
+.opening-intro { max-width: 35rem; margin-top: 1.4rem; font-size: 1.2rem; line-height: 1.5; color: var(--read); }
 .store-button {
   display: inline-flex; align-items: center; gap: 0.7rem; margin-top: 2rem; padding: 0 1.7rem 0 1.4rem; height: 3.6rem; border-radius: 1.8rem;
   background: var(--action); color: #fff; font-size: 1.12rem; font-weight: 600;
@@ -76,7 +76,7 @@ html[data-theme='dark'] .flight-trail { opacity: 0.4; }
 @media (min-width: 960px) {
   .opening { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4rem; padding-top: 1rem; padding-bottom: 50px; }
   .opening-text { justify-self: start; padding-bottom: 4rem; }
-  html[data-theme='dark'] .moon { right: 1rem; bottom: auto; top: 0.8rem; }
+  html[data-theme='dark'] .moon { right: 6rem; bottom: 10.2rem; }
   html[data-theme='dark'] .stars { display: block; }
   .opening .phone { margin-right: clamp(0rem, 5vw, 5rem); }
   /* The whole phone fits on the screen of a laptop */

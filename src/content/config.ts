@@ -12,6 +12,8 @@ const guide = defineCollection({
     form: z.enum(['mediation', 'tenancy', 'consumer', 'reinstatement', 'serial', 'smm', 'attorney', 'time']),
     /** An icon in src/assets/app */
     picture: z.string(),
+    /** What the calendar of the icon shows instead of the day of today */
+    sheet: z.string().optional(),
     order: z.number(),
     lang: z.enum(['tr', 'en']),
   }),

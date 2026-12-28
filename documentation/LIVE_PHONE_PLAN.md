@@ -21,7 +21,7 @@ state, `phone.ts` draws it.
 |---|---|---|
 | Engine | `engine/` | Swift package: copies of the app files (not in git), and in `Web/` the bridge to the page and small substitutes for Apple's libraries |
 | Build script | `scripts/build-engine.sh` | copies the app files, builds, writes `src/assets/engine/denklem.bin` and the texts of the app |
-| Check | `engine/check/` | the app's files, compiled for the Mac, answer about 31,000 questions in Turkish and English, with random walks through every form; the website has to give the same numbers, marks and texts |
+| Check | `engine/check/` | the app's files, compiled for the Mac, answer about 45,000 questions in Turkish and English, with random walks through every form; the website has to give the same numbers, marks and texts |
 | Phone | `src/components/phone/` | the screens, in HTML and CSS |
 | Home page | `src/components/HomePage.astro` | introduction, phone, App Store button |
 | Paper plane | `src/components/PaperPlane.astro` | flies to the Mediation Fee button every 20 seconds until the visitor uses the phone |
@@ -50,7 +50,9 @@ The phone is a neutral drawing, not a picture of an iPhone.
 1. Engine, check, phone with Mediation Fee and Time, home page: published 2026-12-27
 2. The other six forms, paper plane, new pictures on the App page, privacy text, new footer
 3. Two results of the tenancy mediation fee, explained results of the consumer dispute (app of 2026-12-27)
-4. With the 2027 tariff: new engine, texts with a year, announcement
+4. 2027 tariff (December 29, 2026): new engine, no question about the dispute type, stamp duty card, note beside the year,
+   "2027" in the headline, guide with the 2027 amounts and the page `changes-2027`, announcement (to be updated when 2.7.0 is
+   on the App Store)
 
 A push to `master` publishes at once: only after a yes.
 
@@ -71,5 +73,7 @@ The blog became the guide: one question per page, no dates in the list, no cards
 | Old addresses | `redirects` in `astro.config.mjs` | |
 
 - A link such as `/#tenancy` or `/#time` opens that form in the phone of the home page (`openAddress` in `phone.ts`).
-- Every amount in the guide was compared with the app's engine. With the 2027 tariff: new amounts and examples in
-  `src/content/guide/`, the year and the date in `src/components/guide.ts`, a page "What changed in 2027?", an announcement.
+- Every amount in the guide comes from the app's engine. With the next tariff: new amounts and examples in `src/content/guide/`,
+  the year and the date in `src/components/guide.ts`, the headline and texts in `src/components/HomePage.astro`, an announcement.
+- The note beside the year appears in January and February like in the app, on this site also in December as soon as the
+  next tariff is in the engine (`yearNote` in `Web/Forms.swift`).

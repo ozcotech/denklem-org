@@ -16,6 +16,8 @@ export type FormName = keyof typeof screens;
 /** What the app knows about a form after every answer. Texts are keys of texts.json (see `translate`). */
 export interface State {
   title: string; years: number[]; year: number | null;
+  /** Which tariff applies, around the turn of the year */
+  yearNote?: string | null;
   /** Calculate can be tapped */
   can: boolean; error: string | null;
   /** Fields with a mark: the answer is missing */

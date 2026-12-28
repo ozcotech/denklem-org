@@ -11,6 +11,11 @@ struct Bundle {
     static let localizedBundle = Bundle()
 }
 
+/// The app hands texts over as values of a text; Apple's library allows that. Never encoded here, only written.
+extension String: @retroactive CVarArg {
+    public var _cVarArgEncoding: [Int] { [] }
+}
+
 extension String {
     /// "{key|3|1}": the page puts the values into its text
     init(format: String, _ arguments: Any...) { self.init(format: format, arguments: arguments) }
@@ -33,6 +38,7 @@ enum LocalizationHelper {
     static func formatCurrencyForDisplay(_ amount: Double) -> String { "₺\(amount)" }
     static func formatCurrencyForExport(_ amount: Double) -> String { "\(amount)" }
     static func formatPercentage(_ value: Double) -> String { "\(value)" }
+    static func formatRate(_ rate: Double) -> String { "\(rate)" }
     static func formatDate(_ date: Date) -> String { "\(date.seconds)" }
     static func formatDateForExport(_ date: Date) -> String { "\(date.seconds)" }
 }

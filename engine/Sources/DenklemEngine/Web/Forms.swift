@@ -2,6 +2,11 @@
 // what is missing and the fee itself come from there. This file only sets its answers and lists its state.
 // The numbers of the fields and screens are the places in `screens` of src/components/phone/engine.ts.
 
+// Only for the check on the Mac; the page has Substitutes.swift and Days.swift
+#if os(macOS)
+import Foundation
+#endif
+
 @MainActor
 protocol WebForm {
     func set(_ field: Int, _ value: Double)
@@ -35,6 +40,20 @@ private func countText(_ value: Double) -> String { value.isNaN ? "" : "\(Int(va
 private func item<T>(_ list: [T], _ value: Double) -> T? {
     let index = Int(value)
     return list.indices.contains(index) ? list[index] : nil
+}
+
+private func rows(_ rows: [(label: String, value: String)]) -> [JSONValue] {
+    rows.map { row -> JSONValue in [row.label, row.value] as [JSONValue] }
+}
+
+/// Which tariff applies, beside the year of today. In January and February like `newYearNote(on:)` in YearToolbarMenu.swift
+/// (a file that cannot be copied because it draws the button); here also in December, as soon as the next tariff is there:
+/// the home page already speaks of the new year.
+private func yearNote(_ year: TariffYear) -> String? {
+    let today = Date()
+    guard Calendar.current.component(.year, from: today) == year.rawValue else { return nil }
+    let month = Calendar.current.component(.month, from: today)
+    return month <= 2 || (month == 12 && TariffYear(rawValue: year.rawValue + 1) != nil) ? LocalizationKeys.Result.newYearNote.localized : nil
 }
 
 private func names(_ marks: [(String, Bool)]) -> [JSONValue] { marks.filter(\.1).map { $0.0 } }
@@ -83,12 +102,13 @@ private struct MediationForm: WebForm {
 
     var state: Object {
         ["title": model.screenTitle, "years": model.availableYears.map { $0.rawValue as JSONValue },
-         "year": model.selectedYear.rawValue, "can": canCalculate, "error": model.errorMessage,
+         "year": model.selectedYear.rawValue, "yearNote": yearNote(model.selectedYear), "can": canCalculate, "error": model.errorMessage,
          "missing": names([("type", model.isDisputeTypeMissing), ("amount", model.isAmountMissing)]),
          "empty": names([("amount", model.amountText.isEmpty)]),
          "monetary": model.isMonetary, "agreement": model.hasAgreement,
          "type": model.selectedDisputeType.flatMap { model.availableDisputeTypes.firstIndex(of: $0) },
-         "types": model.availableDisputeTypes.map { $0.shortName as JSONValue }, "parties": model.partyCountText,
+         "types": model.availableDisputeTypes.map { $0.shortName as JSONValue }, "asksType": model.asksDisputeType,
+         "parties": model.partyCountText, "partiesLabel": model.partyCountLabel,
          "fees": fees(model.calculationResult.map { [(LocalizationKeys.Result.mediationFee.localized, $0.amount)] } ?? []),
          "result": model.calculationResult.map(result)]
     }
@@ -102,7 +122,15 @@ private struct MediationForm: WebForm {
         return ["fee": result.amount, "amount": result.input.disputeAmount, "steps": list(breakdown.bracketSteps),
                 "bracketTotal": breakdown.bracketTotal, "minimumFee": breakdown.minimumFeeThreshold,
                 "minimumFeeNote": result.minimumFeeNote, "noAgreementNote": result.noAgreementFeeNote,
-                "receipt": person.map(receipt)]
+                "partyRows": rows(result.input.tariffYear.partyCountRows(LocalizationKeys.Result.partyCount,
+                                                                         partyCount: result.input.partyCount)),
+                "receipt": person.map(receipt), "ministryPayment": person.map { payment(MinistryPayment(receipt: $0)) }]
+    }
+
+    /// The page writes the three rows of MinistryPayment.rows
+    private func payment(_ payment: MinistryPayment) -> Object {
+        ["paid": payment.paid, "stampDutyRate": TariffConstants.stampDutyRate, "stampDuty": payment.stampDuty,
+         "transferred": payment.transferred]
     }
 }
 
@@ -138,6 +166,7 @@ private struct TenancyForm: WebForm {
         let years = model.isAttorneyFeeMode ? model.availableAttorneyYears.map(\.rawValue) : model.availableYears.map(\.rawValue)
         return ["title": model.screenTitle, "years": years.map { $0 as JSONValue },
                 "year": model.isAttorneyFeeMode ? model.selectedAttorneyYear.rawValue : model.selectedYear.rawValue,
+                "yearNote": model.isAttorneyFeeMode ? nil : yearNote(model.selectedYear),
                 "can": canCalculate, "error": model.errorMessage,
                 "missing": names([("claims", model.isSelectionMissing), ("evictionAmount", model.isEvictionAmountMissing),
                                   ("determinationAmount", model.isDeterminationAmountMissing)]),
@@ -165,6 +194,8 @@ private struct TenancyForm: WebForm {
         return ["fee": result.totalFee, "hasBothTypes": result.hasBothTypes, "totalBase": result.totalInputAmount,
          "separateFee": separate?.total, "separateEviction": separate?.eviction, "separateDetermination": separate?.determination,
          "separateNotes": (separate?.minimumFeeNotes ?? []).map { $0 as JSONValue },
+         // `separateFeesSource` in TenancyMediationFeeResultSheet
+         "separateSource": LocalizationKeys.RentSpecial.readingSeparateSource.localized(result.articles.separateClaims),
          "evictionAmount": result.evictionOriginalAmount, "evictionBase": result.evictionInputAmount,
          "determinationAmount": result.determinationInputAmount, "minimumFeeNote": result.minimumFeeNote,
          "legal": result.legalReference]
@@ -192,7 +223,7 @@ private struct ConsumerForm: WebForm {
 
     var state: Object {
         ["title": model.screenTitle, "years": model.availableYears.map { $0.rawValue as JSONValue },
-         "year": model.selectedYear.rawValue, "can": canCalculate, "error": model.errorMessage,
+         "year": model.selectedYear.rawValue, "yearNote": yearNote(model.selectedYear), "can": canCalculate, "error": model.errorMessage,
          "missing": names([("amount", model.isAmountMissing)]), "empty": names([("amount", model.amountText.isEmpty)]),
          "payer": PaymentResponsibility.allCases.firstIndex(of: model.paymentResponsibility),
          "fees": fees(model.calculationResult.map { [(LocalizationKeys.Result.mediationFee.localized, $0.totalFee)] } ?? []),
@@ -203,7 +234,10 @@ private struct ConsumerForm: WebForm {
 
     private func result(_ result: ConsumerDisputeResult) -> Object {
         ["fee": result.totalFee, "amount": result.agreementAmount, "payer": result.paymentResponsibility.displayName,
-         "governmentPayment": result.governmentPayment, "partial": shares(result.interpretationA),
+         "governmentPayment": result.governmentPayment,
+         // `ministryPaysHalf` in ConsumerDisputeResultSheet
+         "ministryPaysHalf": result.paymentResponsibility != .seller && result.tariffYear.getTariffProtocol().consumerMinistryPaysHalf,
+         "partial": shares(result.interpretationA),
          "full": shares(result.interpretationB), "steps": list(result.bracketSteps), "bracketTotal": result.bracketTotal,
          "minimumFee": result.minimumFee, "minimumFeeNote": result.minimumFeeNote]
     }
@@ -238,11 +272,11 @@ private struct ReinstatementForm: WebForm {
 
     var state: Object {
         ["title": model.screenTitle, "years": model.availableYears.map { $0.rawValue as JSONValue },
-         "year": model.selectedYear.rawValue, "can": canCalculate, "error": model.errorMessage,
+         "year": model.selectedYear.rawValue, "yearNote": yearNote(model.selectedYear), "can": canCalculate, "error": model.errorMessage,
          "missing": names([("compensation", model.isCompensationMissing), ("idleWage", model.isIdleWageMissing)]),
          "empty": names([("compensation", model.compensationText.isEmpty), ("idleWage", model.idleWageText.isEmpty),
                          ("otherRights", model.otherRightsText.isEmpty)]),
-         "agreement": model.isAgreedCase, "parties": model.partyCountText,
+         "agreement": model.isAgreedCase, "parties": model.partyCountText, "partiesLabel": model.partyCountLabel,
          "fees": fees(model.calculationResult.map { [(LocalizationKeys.Reinstatement.totalFee.localized, $0.totalFee)] } ?? []),
          "result": model.calculationResult.map(result)]
     }
@@ -251,7 +285,9 @@ private struct ReinstatementForm: WebForm {
         ["fee": result.totalFee, "status": result.agreementStatus.displayName,
          "compensation": result.breakdown?.nonReinstatementCompensation, "idleWage": result.breakdown?.idlePeriodWage,
          "otherRights": result.breakdown?.otherRights, "totalAmount": result.breakdown?.totalAmount,
-         "fixedFee": result.fixedFeeUsed, "partyCount": result.partyCount, "minimumFeeNote": result.minimumFeeNote,
+         "fixedFee": result.fixedFeeUsed, "partyCount": result.partyCount,
+         "partyRows": rows(result.tariffYear.partyCountRows(LocalizationKeys.Reinstatement.partyCount, partyCount: result.partyCount)),
+         "minimumFeeNote": result.minimumFeeNote,
          "noAgreementNote": result.noAgreementFeeNote, "legal": result.fullLegalReference]
     }
 }
@@ -277,13 +313,13 @@ private struct SerialForm: WebForm {
 
     var state: Object {
         ["title": model.screenTitle, "years": model.availableYears.map { $0.rawValue as JSONValue },
-         "year": model.selectedYear.rawValue, "can": canCalculate, "error": model.errorMessage,
+         "year": model.selectedYear.rawValue, "yearNote": yearNote(model.selectedYear), "can": canCalculate, "error": model.errorMessage,
          "missing": names([("files", model.isFileCountMissing)]), "empty": [] as [JSONValue],
-         "commercial": model.selectedDisputeType == .commercial, "files": model.fileCountText,
+         "commercial": model.selectedDisputeType == .commercial, "asksType": model.asksDisputeType, "files": model.fileCountText,
          "fees": fees(model.calculationResult.map { [(LocalizationKeys.Result.mediationFee.localized, $0.totalFee)] } ?? []),
          "result": model.calculationResult.map { result -> Object in
              ["fee": result.totalFee, "feePerFile": result.feePerFile, "type": result.disputeType.displayName,
-              "files": result.fileCount, "legal": result.legalReference]
+              "showsType": result.showsDisputeType, "files": result.fileCount, "legal": result.legalReference]
          }]
     }
 }

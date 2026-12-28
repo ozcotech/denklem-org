@@ -13,7 +13,7 @@ const wanted = [
   'time_calculation.', 'error.calculation_failed',
   'validation.', 'rent_special.', 'consumer_dispute.', 'reinstatement.', 'serial_disputes.', 'smm_calculation.',
   'attorney_fee.', 'court_type.', 'agreement_status.', 'calculation.type_header', 'general.warning', 'dispute_type.rent',
-  'dispute_type.consumer', ...process.argv.slice(2),
+  'dispute_type.consumer', 'ministry_payment.', 'tariff_year.new_year_note', ...process.argv.slice(2),
 ];
 const keys = Object.keys(strings)
   .filter((key) => wanted.some((w) => (w.endsWith('.') ? key.startsWith(w) : key === w)) && !key.endsWith('.description'))

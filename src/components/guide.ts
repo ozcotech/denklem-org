@@ -15,14 +15,14 @@ export const picture = (guide: Guide) => pictures[`../assets/app/${guide.data.pi
 export const guideText = {
   tr: {
     title: 'Rehber', description: 'Arabuluculuk ücreti, kira, makbuz ve süre hakkında rakamlı örneklerle kısa cevaplar.',
-    intro: 'Arabuluculuk ücreti, makbuz ve süre hakkında kısa cevaplar. Rakamlar 2026 tarifesine göredir.',
+    intro: 'Arabuluculuk ücreti, makbuz ve süre hakkında kısa cevaplar. Rakamlar 2027 tarifesine göredir.',
     others: 'Diğer sorular', home: '/', list: '/guide/',
-    note: 'Bu sayfa bilgi amaçlıdır, hukuki danışmanlık yerine geçmez. Rakamlar 2026 tarifesine göredir. Son güncelleme: 27 Aralık 2026.',
+    note: 'Bu sayfa bilgi amaçlıdır, hukuki danışmanlık yerine geçmez. Aksi yazmıyorsa rakamlar 2027 tarifesine göredir. Son güncelleme: 29 Aralık 2026.',
   },
   en: {
     title: 'Guide', description: 'Short answers with worked examples on Turkish mediation fees, tenancy, receipts and time limits.',
-    intro: 'Short answers on mediation fees, receipts and time limits in Türkiye. All amounts follow the 2026 tariff.',
+    intro: 'Short answers on mediation fees, receipts and time limits in Türkiye. All amounts follow the 2027 tariff.',
     others: 'Other questions', home: '/en/', list: '/en/guide/',
-    note: 'This page is for information and does not replace legal advice. All amounts follow the 2026 tariff. Last updated: December 27, 2026.',
+    note: 'This page is for information and does not replace legal advice. Unless stated otherwise, the amounts follow the 2027 tariff. Last updated: December 29, 2026.',
   },
 };
