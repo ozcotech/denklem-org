@@ -230,8 +230,7 @@ private struct ConsumerForm: WebForm {
          "asksParties": model.asksPartyCount, "parties": model.partyCountText, "partiesLabel": model.partyCountLabel,
          "fewestParties": model.selectedYear.partyCountLimits.lowerBound,
          "fees": fees(model.calculationResult.map { [(LocalizationKeys.Result.mediationFee.localized, $0.totalFee)] } ?? []),
-         // The condition of ConsumerDisputeView
-         "feesNote": model.calculationResult?.hasTwoViews == true ? LocalizationKeys.Result.twoViewsShortNote.localized : nil,
+         "feesNote": model.calculationResult?.formNote,
          "result": model.calculationResult.map(result)]
     }
 

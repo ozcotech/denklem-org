@@ -364,9 +364,10 @@ html[data-theme='dark'] .ph-menu { background: rgba(48, 51, 61, 0.96); }
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
 }
-.ph-fees-note { display: block; padding: 12px 0; border-bottom: 0.5px solid var(--ph-line); font-size: 13px; color: var(--ph-soft); }
-.phone .ph-more { display: flex; align-items: center; justify-content: space-between; height: 44px; }
-.ph-more .ph-icon { color: var(--ph-navy); }
+.ph-fees-note { display: block; margin-top: 2px; font-size: 13px; line-height: 1.35; white-space: pre-line; color: var(--ph-soft); }
+.phone .ph-more { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+.phone .ph-more:has(.ph-fees-note) { padding: 12px 0; }
+.ph-more .ph-icon { flex: none; color: var(--ph-navy); }
 .phone .ph-reminder { padding: 8px 22px; border: 1px solid #ff9500; border-radius: 24px; background: rgba(255, 149, 0, 0.1); font-size: 13px; text-align: center; }
 
 /* ── Sheets ──────────────────────────────────────────────────────────────── */

@@ -217,8 +217,8 @@ export function views(language: Language) {
       <button class="ph-card ph-fee" data-do="details">
         <span aria-live="polite">${state.fees.map(([title, value]) =>
           `<span class="ph-one-fee"><span class="ph-label">${say(title)}</span>${big(value)}</span>`).join('')}</span>
-        ${state.feesNote ? `<span class="ph-fees-note">${say(state.feesNote)}</span>` : ''}
-        <span class="ph-more">${t('result.details')}${svg('right', 16)}</span>
+        <span class="ph-more"><span>${t('result.details')}${
+          state.feesNote ? `<span class="ph-fees-note">${say(state.feesNote)}</span>` : ''}</span>${svg('right', 16)}</span>
       </button>` : ''}
     ${name === 'smm' ? `<p class="ph-reminder">${t('smm_calculation.note')}</p>` : ''}`;
 
