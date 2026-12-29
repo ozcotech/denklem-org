@@ -10,10 +10,9 @@ const { language } = Astro.props;
 
 interface Entry { date: string; version?: string; tr: [string, string]; en: [string, string]; link?: { href: string; tr: string; en: string } }
 const entries: Entry[] = [
-  // When 2.7.0 is on the App Store: its date, version: '2.7.0', and the text without the waiting
-  { date: '2026-12-29',
-    tr: ['2027 arabuluculuk tarifesi', '2027 ücretini bu sitede şimdiden hesaplayabilirsiniz. Yeni tarifede ücret bütün uyuşmazlık türlerinde aynı, bu yüzden tür sorulmuyor. Anlaşma olmadığında damga vergisi ve hesaba yatan tutar da gösteriliyor. Uygulamanın 2027 tarifesini içeren 2.7.0 sürümü App Store onayını bekliyor. Yayınlandığında uygulamanızı güncelleyin.'],
-    en: ['2027 mediation tariff', 'You can already calculate the 2027 fee on this site. The new fee is the same for all dispute types, so the type is no longer asked. Without an agreement, the stamp duty and the amount paid into the account are shown too. Version 2.7.0 of the app, with the 2027 tariff, is waiting for approval by the App Store. Please update the app once it is out.'],
+  { date: '2026-12-29', version: '2.7.0',
+    tr: ['2027 arabuluculuk tarifesi', '2027 Arabuluculuk Ücret Tarifesi eklendi. Yeni tarifede ücret bütün uyuşmazlık türlerinde aynı, bu yüzden tür sorulmuyor. Anlaşma olmadığında damga vergisi ve hesaba yatan tutar da gösteriliyor. Yeni tarifeyle hesaplamak için uygulamanızı güncelleyin.'],
+    en: ['2027 mediation tariff', 'The 2027 mediation fee tariff has been added. The new fee is the same for all dispute types, so the type is no longer asked. Without an agreement, the stamp duty and the amount paid into the account are shown too. Update the app to calculate with the new tariff.'],
     link: { href: '/guide/changes-2027/', tr: '2027’de neler değişti?', en: 'What changed in 2027?' } },
   { date: '2026-12-28', version: '2.6.6',
     tr: ['Yeni tasarım', 'Bütün ekranlar yenilendi, sonuca daha az dokunuşla ulaşılıyor. Süre Hesaplama kendi sekmesine taşındı. Kirada tahliye ve kira tespiti birlikte seçildiğinde iki görüşe göre iki sonuç gösteriliyor.'],

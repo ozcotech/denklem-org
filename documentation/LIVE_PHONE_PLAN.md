@@ -51,8 +51,7 @@ The phone is a neutral drawing, not a picture of an iPhone.
 2. The other six forms, paper plane, new pictures on the App page, privacy text, new footer
 3. Two results of the tenancy mediation fee, explained results of the consumer dispute (app of 2026-12-27)
 4. 2027 tariff (December 29, 2026): new engine, no question about the dispute type, stamp duty card, note beside the year,
-   "2027" in the headline, guide with the 2027 amounts and the page `changes-2027`, announcement (to be updated when 2.7.0 is
-   on the App Store)
+   "2027" in the headline, guide with the 2027 amounts and the page `changes-2027`, announcement (2.7.0 on the App Store)
 
 A push to `master` publishes at once: only after a yes.
 
