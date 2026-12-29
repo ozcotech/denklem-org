@@ -110,7 +110,7 @@ func mediationFee(_ year: TariffYear, _ type: DisputeType, amount: Double?, part
             ask(0, [.set(0, Double(year.rawValue)), .set(1, 0), .set(3, Double(i)), .tap],
                 fees: mediationFee(year, type, amount: nil, parties: nil))
             for isMonetary in [1.0, 0] {
-                for parties in Array(2...14) + [99, 100, 999, 1000] {
+                for parties in Array(year.partyCountLimits.lowerBound...14) + [99, 100, 999, 1000] {
                     ask(0, [.set(0, Double(year.rawValue)), .set(1, isMonetary), .set(2, 0), .set(3, Double(i)),
                             .set(4, Double(parties)), .tap],
                         fees: mediationFee(year, type, amount: nil, parties: parties))
@@ -158,6 +158,16 @@ func mediationFee(_ year: TariffYear, _ type: DisputeType, amount: Double?, part
                     "governmentPayment": tariff.getHourlyRate(for: DisputeConstants.DisputeTypeKeys.consumer) * 2]
                 ask(2, [.set(0, Double(year.rawValue)), .set(1, Double(payer)), .set(2, amount), .tap], fees: fees)
             }
+            // The number of parties changes no amount
+            for parties in Array(1...14) + [99, 1000] {
+                for amount in [5_000.0, 500_000] {
+                    let isAsked = year.countsReachedParties && payer != 2
+                    ask(2, [.set(0, Double(year.rawValue)), .set(1, Double(payer)), .set(3, Double(parties)), .set(2, amount), .tap],
+                        fees: ["fee": tariff.calculateAgreementFee(disputeType: DisputeConstants.DisputeTypeKeys.consumer, amount: amount, partyCount: 2),
+                               "governmentPayment": tariff.getHourlyRate(for: DisputeConstants.DisputeTypeKeys.consumer) * 2,
+                               "parties": isAsked ? parties : nil])
+                }
+            }
         }
     }
 }
@@ -172,7 +182,7 @@ func mediationFee(_ year: TariffYear, _ type: DisputeType, amount: Double?, part
             ask(3, [.set(0, Double(year.rawValue)), .set(1, 1), .set(3, amount), .set(4, idleWage), .set(5, otherRights ?? empty), .tap],
                 fees: ["fee": result.totalFee, "compensation": amount, "idleWage": idleWage, "otherRights": otherRights])
         }
-        for parties in 2...1000 {
+        for parties in year.partyCountLimits {
             let result = ReinstatementCalculator.calculateNotAgreed(tariffYear: year, partyCount: parties)
             ask(3, [.set(0, Double(year.rawValue)), .set(1, 0), .set(2, Double(parties)), .tap],
                 fees: ["fee": result.totalFee, "partyCount": parties])
@@ -234,7 +244,7 @@ func mediationFee(_ year: TariffYear, _ type: DisputeType, amount: Double?, part
 @MainActor func walk() {
     let years = [2023.0, 2024, 2025, 2026, 2027, 2028]
     /// How many choices each field has; -1: an amount, -2: a number of people or files
-    let fields: [[Int]] = [[2, 2, 10, -2, -1], [2, 1, 1, -1, -1], [3, -1], [2, -2, -1, -1, -1], [2, -2], [2, 2, -1], [2, 2, 4, -1]]
+    let fields: [[Int]] = [[2, 2, 10, -2, -1], [2, 1, 1, -1, -1], [3, -1, -2], [2, -2, -1, -1, -1], [2, -2], [2, 2, -1], [2, 2, 4, -1]]
     for (screen, choices) in fields.enumerated() {
         for _ in 0..<60 {
             let steps = (0..<50).map { _ -> Step in

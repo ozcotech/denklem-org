@@ -46,9 +46,8 @@ private func rows(_ rows: [(label: String, value: String)]) -> [JSONValue] {
     rows.map { row -> JSONValue in [row.label, row.value] as [JSONValue] }
 }
 
-/// Which tariff applies, beside the year of today. In January and February like `newYearNote(on:)` in YearToolbarMenu.swift
-/// (a file that cannot be copied because it draws the button); here also in December, as soon as the next tariff is there:
-/// the home page already speaks of the new year.
+/// Which tariff applies, beside the year of today: `newYearNote(on:)` in YearToolbarMenu.swift, a file that cannot be
+/// copied because it draws the button. In December only when the tariff of the next year is there.
 private func yearNote(_ year: TariffYear) -> String? {
     let today = Date()
     guard Calendar.current.component(.year, from: today) == year.rawValue else { return nil }
@@ -109,6 +108,7 @@ private struct MediationForm: WebForm {
          "type": model.selectedDisputeType.flatMap { model.availableDisputeTypes.firstIndex(of: $0) },
          "types": model.availableDisputeTypes.map { $0.shortName as JSONValue }, "asksType": model.asksDisputeType,
          "parties": model.partyCountText, "partiesLabel": model.partyCountLabel,
+         "fewestParties": model.selectedYear.partyCountLimits.lowerBound,
          "fees": fees(model.calculationResult.map { [(LocalizationKeys.Result.mediationFee.localized, $0.amount)] } ?? []),
          "result": model.calculationResult.map(result)]
     }
@@ -212,6 +212,7 @@ private struct ConsumerForm: WebForm {
         case 0: if let year = TariffYear(rawValue: Int(value)) { model.selectedYear = year }
         case 1: if let payer = item(PaymentResponsibility.allCases, value) { model.paymentResponsibility = payer }
         case 2: model.amountText = amountText(value)
+        case 3: model.partyCountText = countText(value)
         default: break
         }
     }
@@ -226,6 +227,8 @@ private struct ConsumerForm: WebForm {
          "year": model.selectedYear.rawValue, "yearNote": yearNote(model.selectedYear), "can": canCalculate, "error": model.errorMessage,
          "missing": names([("amount", model.isAmountMissing)]), "empty": names([("amount", model.amountText.isEmpty)]),
          "payer": PaymentResponsibility.allCases.firstIndex(of: model.paymentResponsibility),
+         "asksParties": model.asksPartyCount, "parties": model.partyCountText, "partiesLabel": model.partyCountLabel,
+         "fewestParties": model.selectedYear.partyCountLimits.lowerBound,
          "fees": fees(model.calculationResult.map { [(LocalizationKeys.Result.mediationFee.localized, $0.totalFee)] } ?? []),
          // The condition of ConsumerDisputeView
          "feesNote": model.calculationResult?.hasTwoViews == true ? LocalizationKeys.Result.twoViewsShortNote.localized : nil,
@@ -234,7 +237,8 @@ private struct ConsumerForm: WebForm {
 
     private func result(_ result: ConsumerDisputeResult) -> Object {
         ["fee": result.totalFee, "amount": result.agreementAmount, "payer": result.paymentResponsibility.displayName,
-         "governmentPayment": result.governmentPayment,
+         "governmentPayment": result.governmentPayment, "parties": result.partyCount,
+         "additionalPartiesNote": result.additionalPartiesNote,
          // `ministryPaysHalf` in ConsumerDisputeResultSheet
          "ministryPaysHalf": result.paymentResponsibility != .seller && result.tariffYear.getTariffProtocol().consumerMinistryPaysHalf,
          "partial": shares(result.interpretationA),
@@ -277,6 +281,7 @@ private struct ReinstatementForm: WebForm {
          "empty": names([("compensation", model.compensationText.isEmpty), ("idleWage", model.idleWageText.isEmpty),
                          ("otherRights", model.otherRightsText.isEmpty)]),
          "agreement": model.isAgreedCase, "parties": model.partyCountText, "partiesLabel": model.partyCountLabel,
+         "fewestParties": model.selectedYear.partyCountLimits.lowerBound,
          "fees": fees(model.calculationResult.map { [(LocalizationKeys.Reinstatement.totalFee.localized, $0.totalFee)] } ?? []),
          "result": model.calculationResult.map(result)]
     }

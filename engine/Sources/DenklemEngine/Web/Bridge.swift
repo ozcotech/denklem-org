@@ -105,7 +105,7 @@ public func timeLimits(start: Int32) -> Int32 {
     let entries = limits.map { limit -> JSONValue in
         let progress = limit.progress(on: today)
         let types = limit.disputeTypes.map { type -> JSONValue in
-            ["name": type.shortName, "fullName": type.timeLimitName, "law": type.timeLimitBasis] as Object
+            ["name": type.shortName, "fullName": type.timeLimitName] as Object
         }
         return ["title": limit.title, "weeks": limit.normalWeeks, "extendedWeeks": limit.extendedWeeks,
                 "deadline": number(limit.deadline), "extendedDeadline": number(limit.extendedDeadline),

@@ -414,6 +414,8 @@ html[data-theme='dark'] .ph-sheet { background: #14161d; }
 .phone .ph-explanation:last-child { padding-bottom: 0; }
 .phone .ph-source { font-size: 13px; line-height: 1.35; padding-top: 10px; border-top: 0.5px solid var(--ph-line); color: var(--ph-soft); }
 .ph-note + .ph-source { margin-top: 10px; }
+/* Notes that follow each other belong together: no line between them, as in the app */
+.phone .ph-details .ph-note + .ph-note { border-top: 0; padding-top: 8px; }
 .phone .ph-document { display: flex; align-items: center; gap: 8px; min-height: 44px; margin-bottom: -10px; font-size: 15px; font-weight: 500; color: var(--ph-navy); }
 
 /* The receipt: torn edges at the top and the bottom */
@@ -447,7 +449,9 @@ html[data-theme='dark'] .ph-sheet { background: #14161d; }
 .ph-date small { font-size: 12px; font-weight: 400; color: var(--ph-soft); }
 .phone .ph-limit { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; line-height: 1.25; }
 .ph-limit > * { width: 100%; }
-.ph-limit .ph-label { font-size: 13px; margin-top: -8px; }
+.ph-types { font-size: 15px; font-weight: 600; }
+.ph-types span { white-space: nowrap; }
+.ph-types i { font-style: normal; }
 .ph-limit-title { display: flex; align-items: center; gap: 8px; }
 .ph-limit-title b { margin-right: auto; font-weight: 600; white-space: nowrap; }
 .ph-limit-title .ph-icon { color: var(--ph-navy); }
@@ -462,6 +466,7 @@ html[data-theme='dark'] .ph-sheet { background: #14161d; }
 .ph-ends b, .ph-ends small { display: block; }
 .ph-ends small { font-size: 13px; color: var(--ph-soft); }
 .ph-ends b { color: var(--ph-navy); font-weight: 700; }
+.ph-ends span + span b { color: var(--ph-orange); }
 
 .ph-calendar { margin-top: 12px; animation: ph-fee 0.25s ease-out; }
 .ph-month { display: flex; align-items: center; padding-left: 8px; }
@@ -490,8 +495,10 @@ html[data-theme='dark'] .ph-sheet { background: #14161d; }
 .ph-stops .ph-icon { position: absolute; z-index: 2; left: 6px; top: 6px; color: #fff; stroke-width: 4; }
 .ph-stops small { display: block; font-size: 13px; color: var(--ph-soft); }
 .ph-stops b { font-size: 20px; font-weight: 700; color: var(--ph-navy); }
-.phone .ph-law { padding: 6px 0; font-size: 15px; }
-.ph-law small { display: block; margin-top: 3px; font-size: 13px; color: var(--ph-soft); }
+.ph-stops li:last-child b { color: var(--ph-orange); }
+.phone .ph-bullets { display: grid; gap: 8px; padding: 6px 0 0; font-size: 15px; line-height: 1.3; }
+.ph-bullets li { position: relative; padding-left: 16px; }
+.ph-bullets li::before { content: '•'; position: absolute; left: 0; font-weight: 700; color: var(--ph-navy); }
 
 @media (prefers-reduced-motion: reduce) {
   .phone *, .phone *::before, .phone *::after { animation: none !important; transition: none !important; }

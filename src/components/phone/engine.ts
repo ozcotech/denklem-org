@@ -5,7 +5,7 @@
 export const screens = {
   mediation: ['year', 'monetary', 'agreement', 'type', 'parties', 'amount'],
   tenancy: ['year', 'attorneyFee', 'eviction', 'determination', 'evictionAmount', 'determinationAmount'],
-  consumer: ['year', 'payer', 'amount'],
+  consumer: ['year', 'payer', 'amount', 'parties'],
   reinstatement: ['year', 'agreement', 'parties', 'compensation', 'idleWage', 'otherRights'],
   serial: ['year', 'commercial', 'files'],
   smm: ['year', 'vat', 'withholding', 'amount'],
@@ -42,7 +42,7 @@ export interface TimeLimit {
   title: string; weeks: number; extendedWeeks: number; deadline: number; extendedDeadline: number;
   status: { text: string; days: number; isNormal: boolean; isEnded: boolean };
   progress: number; extensionProgress: number; daysPassed: number;
-  types: { name: string; fullName: string; law: string | null }[];
+  types: { name: string; fullName: string }[];
 }
 
 export interface Engine {

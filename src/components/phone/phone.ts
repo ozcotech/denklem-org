@@ -187,7 +187,9 @@ function start(phone: HTMLElement) {
     },
     count: (value, target) => {
       const field = target.dataset.field!, minimum = Number(find(`[data-count="${field}"]`)!.dataset.minimum);
-      answer(field, Math.min(1000, Math.max(minimum, (Number(form!.state[field]) || 0) + Number(value))));
+      const { [field]: number } = form!.state;
+      // Plus in an empty field: the number it starts with
+      answer(field, number ? Math.min(1000, Math.max(minimum, Number(number) + Number(value))) : Math.max(minimum, field === 'parties' ? 2 : 1));
     },
     clear: (_, target) => {
       const field = target.dataset.field!;
@@ -247,9 +249,9 @@ function start(phone: HTMLElement) {
   });
   phone.addEventListener('focusout', (event) => {
     const field = event.target as HTMLInputElement;
-    // At least two parties; the number of files stays open
+    // Two parties, as at the beginning; the number of files stays open
     if (field.dataset.kind !== 'party' || field.value || !field.isConnected) return;
-    field.value = field.dataset.minimum!;
+    field.value = '2';
     typed(field.dataset.count!, Number(field.value));
     drawCount(field);
   });

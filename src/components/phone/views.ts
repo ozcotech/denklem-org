@@ -122,9 +122,10 @@ export function views(language: Language) {
     !text ? '' : Number(text) < minimum ? t(`validation.${kind}_count.too_few|${minimum}`)
       : Number(text) > 1000 ? t(`validation.${kind}_count.too_many|1000`) : '';
 
-  /** `kind`: what is counted, party or file. Parties start with 2, files are an open question. */
+  /** `kind`: what is counted, party or file. Parties start with 2, files are an open question. The lowest number of
+   *  parties depends on the tariff: from 2027 on the ones who were reached count, and that can be a single one. */
   const count = (form: Form, field: string, label: string, kind: 'party' | 'file') => {
-    const minimum = kind === 'party' ? 2 : 1, text: string = form.state[field], value = Number(text), wrong = countNote(kind, text, minimum);
+    const minimum: number = kind === 'party' ? form.state.fewestParties : 1, text: string = form.state[field], value = Number(text), wrong = countNote(kind, text, minimum);
     const step = (by: number, name: string, isPossible: boolean) =>
       `<button data-do="count" data-field="${field}" data-value="${by}" aria-label="${name}" ${isPossible ? '' : 'disabled'}>${svg(by < 0 ? 'minus' : 'plus')}</button>`;
     return question(label, `<div class="ph-field ph-count">
@@ -183,6 +184,7 @@ export function views(language: Language) {
       + question(t('rent_special.select_at_least_one'), claim(form, 'eviction') + claim(form, 'determination'), markPlace(form, 'claims')),
     consumer: (form) => segments('payer', t('consumer_dispute.payer_label'), [[0, t('consumer_dispute.payer.consumer')],
       [1, t('consumer_dispute.payer.equal')], [2, t('consumer_dispute.payer.seller_short')]], form.state.payer)
+      + (form.state.asksParties ? count(form, 'parties', say(form.state.partiesLabel), 'party') : '')
       + amount(form, 'amount', t('consumer_dispute.agreement_amount_label')),
     reinstatement: (form) => agreementRow(form) + (form.state.agreement
       ? amount(form, 'compensation', t('reinstatement.non_reinstatement_compensation'))
@@ -354,8 +356,9 @@ export function views(language: Language) {
         + [whyTwoResults(t('consumer_dispute.result.views_note')) + full + partial, partial, full][payer]
         + infoCard(t('result.calculation_info'), [[t('result.tariff_year'), String(state.year)], [t('input.agreement_amount'), lira(result.amount)],
           [t('consumer_dispute.payer_label'), say(result.payer)],
+          [say(state.partiesLabel), result.parties === null ? null : String(result.parties)],
           [t('consumer_dispute.result.row.government_payment'), payer === 2 ? null : lira(result.governmentPayment)]],
-          half && '{consumer_dispute.result.ministry_method_note}')
+          result.additionalPartiesNote, half && '{consumer_dispute.result.ministry_method_note}')
         + method(result);
     },
 
@@ -417,17 +420,21 @@ export function views(language: Language) {
   const status = (limit: TimeLimit) =>
     `<span class="ph-status ${limit.status.isEnded ? 'ph-ended' : limit.status.isNormal ? '' : 'ph-extended'}">${say(limit.status.text)}</span>`;
 
+  /** "İşçi-İşveren • Tüketici • …": a line breaks only after a bullet, never inside a name */
+  const typeNames = (limit: TimeLimit) => limit.types.map((type, i, all) =>
+    `<span>${say(type.name)}${i < all.length - 1 ? '&nbsp;<i aria-hidden="true">•</i>' : ''}</span>`).join(' ');
+
   const limitCard = (limit: TimeLimit, i: number) => {
     const end = (label: string, day: number) =>
       `<span><small>${t(label)}</small><b>${longDate(day, language)}</b><small>${weekday(day, language)}</small></span>`;
     return `<button class="ph-card ph-limit" data-do="limit" data-value="${i}">
-      <span class="ph-limit-title"><b>${say(limit.title)}</b>${status(limit)}${svg('right', 16)}</span>
-      <span class="ph-label">${limit.types.map((type) => say(type.name)).join(', ')}</span>
+      <span class="ph-types">${typeNames(limit)}</span>
+      <span class="ph-ends">${end('time_calculation.deadline', limit.deadline)}
+        ${end('time_calculation.extended_deadline', limit.extendedDeadline)}</span>
       <span class="ph-line" aria-hidden="true">
         <i style="flex:${limit.weeks};--part:${limit.progress}"></i>
         <i style="flex:${limit.extendedWeeks - limit.weeks};--part:${limit.extensionProgress}"></i></span>
-      <span class="ph-ends">${end('time_calculation.deadline', limit.deadline)}
-        ${end('time_calculation.extended_deadline', limit.extendedDeadline)}</span>
+      <span class="ph-limit-title"><b>${say(limit.title)}</b>${status(limit)}${svg('right', 16)}</span>
     </button>`;
   };
 
@@ -457,7 +464,6 @@ export function views(language: Language) {
         <small>${label}</small><b>${longDate(day, language)}</b><small>${weekday(day, language)}</small></li>`;
     const now = (from: number, to: number, tone: string) => passed > from && passed < to
       ? `<li class="${tone} ph-now"><b>${t(`time_calculation.today_nth_day|${passed}`)}</b></li>` : '';
-    const laws = [...new Set(limit.types.map((type) => type.law).filter(Boolean))] as string[];
     return sheet(say(limit.title), `
       <h3 class="ph-sheet-title">${say(limit.title)} ${status(limit)}</h3>
       <div class="ph-card ph-details"><ol class="ph-stops">
@@ -466,8 +472,7 @@ export function views(language: Language) {
         ${stop(`${t('time_calculation.extended_deadline')} (${week(limit.extendedWeeks)})`, limit.extendedDeadline, extendedEnd, 'ph-extra')}
       </ol></div>
       <div class="ph-card ph-details"><h3>${t('time_calculation.dispute_types')}</h3>
-        ${laws.map((law) => `<p class="ph-law">${limit.types.filter((type) => type.law === law)
-          .map((type) => say(type.fullName)).join('<br>')}<small>${say(law)}</small></p>`).join('')}</div>`);
+        <ul class="ph-bullets">${limit.types.map((type) => `<li>${say(type.fullName)}</li>`).join('')}</ul></div>`);
   };
 
   // MARK: Everything else
