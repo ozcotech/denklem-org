@@ -342,10 +342,8 @@ export function views(language: Language) {
     consumer: ({ result, ...state }) => {
       /** Payer: 0 the consumer, 1 equal shares, 2 the seller. The seller is left out when the consumer pays the whole fee. */
       const { payer } = state, own = ['', 'equal_text', 'seller_text'][payer];
-      /** 2027: the Ministry pays half of the fee of two hours */
-      const half = result.ministryPaysHalf ? '_half' : '';
       const shares = (title: string, mediator: string, share: any, text: string, source: string) =>
-        resultCard(t(`consumer_dispute.result.${title}`), t(`consumer_dispute.result.${own || text}${half}`), [
+        resultCard(t(`consumer_dispute.result.${title}`), t(`consumer_dispute.result.${own || text}`), [
           [t('consumer_dispute.result.row.ministry'), lira(share.ministry)], [t('consumer_dispute.payer.consumer'), lira(share.consumer)],
           ...(payer === 0 ? [] : [[t('consumer_dispute.payer.seller'), lira(share.seller)] as Row]),
           [t(`consumer_dispute.result.row.${mediator}`), lira(share.mediator), true]],
@@ -358,7 +356,7 @@ export function views(language: Language) {
           [t('consumer_dispute.payer_label'), say(result.payer)],
           [say(state.partiesLabel), result.parties === null ? null : String(result.parties)],
           [t('consumer_dispute.result.row.government_payment'), payer === 2 ? null : lira(result.governmentPayment)]],
-          result.additionalPartiesNote, half && '{consumer_dispute.result.ministry_method_note}')
+          result.additionalPartiesNote, result.showsMinistryMethod && '{consumer_dispute.result.ministry_method_note}')
         + method(result);
     },
 

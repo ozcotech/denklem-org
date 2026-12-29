@@ -80,7 +80,7 @@ The blog became the guide: one question per page, no dates in the list, no cards
 
 ## Version 2.7.1 of the app (branch `feature/2.7.1`)
 - Time: the cards start with the dispute types and both end dates, "Son Gün" is orange, the details list the types without articles.
-- Consumer: number of parties for 2027. It changes no amount, the details name what may be added for more than two.
+- Consumer: number of parties in every year. It changes no amount, the details name what may be added for more than two.
 - One reached party is possible for 2027 (`fewestParties` comes from the app). An empty field goes back to two.
 - `yearNote` now has the same rule as the app: also in December.
 - Check: all numbers of parties are asked, 0 different; engine before and after: 0 different for every earlier question.

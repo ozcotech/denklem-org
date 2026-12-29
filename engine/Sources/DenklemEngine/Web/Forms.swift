@@ -239,8 +239,8 @@ private struct ConsumerForm: WebForm {
         ["fee": result.totalFee, "amount": result.agreementAmount, "payer": result.paymentResponsibility.displayName,
          "governmentPayment": result.governmentPayment, "parties": result.partyCount,
          "additionalPartiesNote": result.additionalPartiesNote,
-         // `ministryPaysHalf` in ConsumerDisputeResultSheet
-         "ministryPaysHalf": result.paymentResponsibility != .seller && result.tariffYear.getTariffProtocol().consumerMinistryPaysHalf,
+         // `showsMinistryMethod` in ConsumerDisputeResultSheet
+         "showsMinistryMethod": result.paymentResponsibility != .seller && result.tariffYear.getTariffProtocol().consumerMinistryPartMayChange,
          "partial": shares(result.interpretationA),
          "full": shares(result.interpretationB), "steps": list(result.bracketSteps), "bracketTotal": result.bracketTotal,
          "minimumFee": result.minimumFee, "minimumFeeNote": result.minimumFeeNote]

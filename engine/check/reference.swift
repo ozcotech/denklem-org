@@ -159,9 +159,9 @@ func mediationFee(_ year: TariffYear, _ type: DisputeType, amount: Double?, part
                 ask(2, [.set(0, Double(year.rawValue)), .set(1, Double(payer)), .set(2, amount), .tap], fees: fees)
             }
             // The number of parties changes no amount
-            for parties in Array(1...14) + [99, 1000] {
+            for parties in Array(year.partyCountLimits.lowerBound...14) + [99, 1000] {
                 for amount in [5_000.0, 500_000] {
-                    let isAsked = year.countsReachedParties && payer != 2
+                    let isAsked = payer != 2
                     ask(2, [.set(0, Double(year.rawValue)), .set(1, Double(payer)), .set(3, Double(parties)), .set(2, amount), .tap],
                         fees: ["fee": tariff.calculateAgreementFee(disputeType: DisputeConstants.DisputeTypeKeys.consumer, amount: amount, partyCount: 2),
                                "governmentPayment": tariff.getHourlyRate(for: DisputeConstants.DisputeTypeKeys.consumer) * 2,
