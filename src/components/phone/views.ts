@@ -52,11 +52,12 @@ export function views(language: Language) {
   const p = page[language];
   const lira = (amount: number) => currency(amount, language);
 
-  const bar = (title: string, right = '', isBack = true) => `
-    <header class="ph-bar">
-      ${isBack ? `<button class="ph-round" data-do="back" aria-label="${p.back}">${svg('left', 24)}</button>` : '<span></span>'}
+  /** Titles are on the left like in the app, only the home screen has its name in the center; large on a tab of its own */
+  const bar = (title: string, right = '', isTab = false) => `
+    <header class="ph-bar ${isTab ? 'ph-bar-large' : ''}">
+      ${isTab ? '' : `<button class="ph-round" data-do="back" aria-label="${p.back}">${svg('left', 24)}</button>`}
       <h2>${title}</h2>
-      ${right || '<span></span>'}
+      ${right}
     </header>`;
   const row = (label: string, value: string, isStrong = false) =>
     `<div class="ph-row ${isStrong ? 'ph-strong' : ''}"><dt>${label}</dt><dd>${value}</dd></div>`;
@@ -438,7 +439,7 @@ export function views(language: Language) {
 
   const time = (form: TimeForm) => `
     ${bar(t('screen.title.time_calculation'), form.start === form.today ? ''
-      : `<button class="ph-round ph-year" data-do="today">${t('time_calculation.today')}</button>`, false)}
+      : `<button class="ph-round ph-year" data-do="today">${t('time_calculation.today')}</button>`, true)}
     <div class="ph-scroll">
       <div class="ph-card ph-form"><div class="ph-question"><span>${t('input.assignment_date')}</span>
         <div class="ph-field ph-count">

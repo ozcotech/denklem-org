@@ -107,16 +107,15 @@ html[data-theme='dark'] .phone {
 /* ── Bars ────────────────────────────────────────────────────────────────── */
 
 .ph-bar {
-  display: grid;
-  grid-template-columns: 84px 1fr 84px;
+  display: flex;
   align-items: center;
+  gap: 12px;
   min-height: 56px;
   padding: 6px 16px;
   margin-top: var(--ph-top, 6px);
 }
-.ph-bar h2 { text-align: center; font-weight: 600; white-space: nowrap; }
-.ph-bar > :first-child { justify-self: start; }
-.ph-bar > :last-child { justify-self: end; }
+.ph-bar h2 { flex: 1; min-width: 0; font-weight: 600; white-space: nowrap; }
+.phone .ph-bar-large h2 { font-size: clamp(22px, 7vw, 34px); font-weight: 700; line-height: 1.2; letter-spacing: 0.01em; }
 
 .phone .ph-round {
   display: inline-flex;
@@ -131,7 +130,6 @@ html[data-theme='dark'] .phone {
 }
 .phone .ph-year { padding: 0 14px; }
 /* A new year: its list says which tariff applies */
-.ph-bar:has(.ph-year em) { grid-template-columns: 44px 1fr auto; column-gap: 8px; }
 .ph-bar .ph-year:has(em) { padding: 0 10px 0 9px; }
 .ph-year em { display: grid; place-items: center; width: 17px; height: 17px; margin-right: 2px; border-radius: 50%; background: var(--ph-orange); color: var(--ph-bg); font: 800 12px/1 ui-serif, Georgia, serif; }
 
@@ -231,8 +229,12 @@ html[data-theme='dark'] .ph-photo::after { background: linear-gradient(rgba(0, 0
   .ph-bar h2, .phone .ph-segments button { font-size: clamp(14px, 4.2vw, 17px); }
   .phone .ph-year { padding: 0 10px 0 12px; }
 }
-@media (max-width: 379px) { .ph-bar:has(.ph-year em) h2 { font-size: 3.75vw; } }
+@media (max-width: 379px) {
+  .ph-bar { gap: 8px; }
+  .ph-bar h2 { font-size: 3.75vw; }
+}
 @media (max-width: 359px) { .ph-year em ~ .ph-icon { display: none; } }
+@media (max-width: 339px) { .ph-bar h2 { font-size: 3.6vw; } }
 .ph-tile small { display: block; margin-top: 3px; font-size: 12px; font-weight: 400; line-height: 1.15; color: var(--ph-soft); }
 
 /* ── Main button ─────────────────────────────────────────────────────────── */
@@ -479,7 +481,7 @@ html[data-theme='dark'] .ph-sheet { background: #14161d; }
 .phone .ph-days .ph-today { color: var(--ph-time); font-weight: 700; }
 .phone .ph-days [aria-current] { background: var(--ph-button); color: #fff; font-weight: 700; }
 
-.phone .ph-sheet-title { position: absolute; top: 24px; left: 20px; font-size: 20px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+.phone .ph-sheet-title { position: absolute; top: 24px; left: 20px; font-size: 17px; font-weight: 600; display: flex; align-items: center; gap: 10px; }
 .ph-stops li { position: relative; padding: 0 0 24px 40px; }
 .ph-stops li:last-child { padding-bottom: 0; }
 .ph-stops li::before { content: ''; position: absolute; z-index: 1; left: 0; top: 0; box-sizing: border-box; width: 24px; height: 24px; border: 3px solid var(--ph-time); border-radius: 50%; background: var(--ph-time-soft); }
