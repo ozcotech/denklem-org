@@ -84,8 +84,9 @@ export function views(language: Language) {
         ${card('attorney', images.attorney, t('dispute_category.attorney_fee'))}
       </div>
       <button class="ph-main ph-main-large" data-do="open" data-value="mediation">
+        ${image(images.mediation, 60)}
         <span>${t('dispute_category.mediation_fee')}<small>${t('dispute_category.mediation_fee.subtitle')}</small></span>
-        ${image(images.go, 40)}
+        ${svg('right', 22)}
       </button>
     </div>`;
 

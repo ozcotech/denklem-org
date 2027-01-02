@@ -3,7 +3,7 @@ title: "Arabuluculuk ücreti nasıl hesaplanır?"
 answer: "Anlaşma varsa tutar dilimlere ayrılır ve her dilime kendi oranı uygulanır. Sonuç, tarifedeki asgari ücretin altında kalamaz."
 action: "Kendi tutarınızla hesaplayın"
 form: mediation
-picture: card-custom
+picture: card-mediation-fee
 order: 1
 lang: tr
 ---

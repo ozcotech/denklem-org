@@ -3,7 +3,7 @@ title: "How is the mediation fee calculated?"
 answer: "With an agreement, the amount is split into brackets and each bracket has its own rate. The result cannot be lower than the minimum fee of the tariff."
 action: "Calculate with your own amount"
 form: mediation
-picture: card-custom
+picture: card-mediation-fee
 order: 1
 lang: en
 ---

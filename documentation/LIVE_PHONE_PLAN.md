@@ -83,3 +83,10 @@ The blog became the guide: one question per page, no dates in the list, no cards
 - One reached party is possible for 2027 (`fewestParties` comes from the app). An empty field goes back to two.
 - `yearNote` now has the same rule as the app: also in December.
 - Check: all numbers of parties are asked, 0 different; engine before and after: 0 different for every earlier question.
+
+## App 2.7.1 on the App Store (January 2, 2027)
+
+- Home: the larger Mediation Fee card with the calculator and a thin arrow, 1.1 x as high as a small card.
+- Shorter notes, straight from the app (`build-engine.sh`, app 4454358); check: 4,750,870 comparisons, 0 different.
+- The calculator also stands for the mediation fee in the list of the home page and in the guide; `card-go` and `card-custom` are gone.
+- Announcement 2.7.1.

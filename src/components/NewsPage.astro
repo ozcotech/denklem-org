@@ -10,6 +10,9 @@ const { language } = Astro.props;
 
 interface Entry { date: string; version?: string; tr: [string, string]; en: [string, string]; link?: { href: string; tr: string; en: string } }
 const entries: Entry[] = [
+  { date: '2027-01-02', version: '2.7.1',
+    tr: ['Taraf sayısı ve yeni süre kartları', 'Tüketici hesaplamasında taraf sayısı da soruluyor, ikiden fazla taraf için eklenebilecek tutar ayrıntılarda yazıyor. Süre kartlarında uyuşmazlık türleri ve son günler bir arada. Ana ekrandaki Arabuluculuk Ücreti düğmesi büyüdü, notlar kısaldı.'],
+    en: ['Number of parties and new time cards', 'The consumer calculation now asks for the number of parties, and the details name the amount that may be added for more than two. The time cards show the dispute types together with the last days. The Mediation Fee button on the home screen is larger, and the notes are shorter.'] },
   { date: '2026-12-29', version: '2.7.0',
     tr: ['2027 arabuluculuk tarifesi', '2027 Arabuluculuk Ücret Tarifesi eklendi. Yeni tarifede ücret bütün uyuşmazlık türlerinde aynı, bu yüzden tür sorulmuyor. Anlaşma olmadığında damga vergisi ve hesaba yatan tutar da gösteriliyor. Yeni tarifeyle hesaplamak için uygulamanızı güncelleyin.'],
     en: ['2027 mediation tariff', 'The 2027 mediation fee tariff has been added. The new fee is the same for all dispute types, so the type is no longer asked. Without an agreement, the stamp duty and the amount paid into the account are shown too. Update the app to calculate with the new tariff.'],
